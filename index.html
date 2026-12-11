@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family Table</title>
+<meta name="theme-color" content="#e8482c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Table">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e8;--paper:#fffdf8;--ink:#2b1d14;--mid:#7a6454;--lo:#b09a88;--line:#ecdcc6;
+--tomato:#e8482c;--tomato-s:#ffe3da;--leaf:#3f9a4f;--leaf-s:#e0f3e0;--sun:#e08a00;--sun-s:#fff0c8;--berry:#c2306b;--berry-s:#fbdfeb}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,[data-act]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font-family:Nunito,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 12% 18%,#ffd9a8 0 3px,transparent 4px) 0 0/90px 90px,radial-gradient(circle at 62% 70%,#ffc9bd 0 3px,transparent 4px) 0 0/110px 110px,var(--bg)}
+body::before{content:'';display:block;height:14px;background:repeating-linear-gradient(90deg,var(--tomato) 0 14px,#fff 14px 28px)}
+#app{max-width:520px;margin:0 auto;padding:22px 18px 60px}
+h1,h2,h3,b{font-family:Fraunces,serif}
+.child{--c:var(--tomato);--s:var(--tomato-s)}
+.parent{--c:var(--leaf);--s:var(--leaf-s)}
+.Breakfast{--c:var(--sun);--s:var(--sun-s)}
+.Lunch{--c:var(--leaf);--s:var(--leaf-s)}
+.Dinner{--c:var(--berry);--s:var(--berry-s)}
+.MorningSnack{--c:#f2a33a;--s:#fff0d6}
+.EveningSnack{--c:#ec6a9c;--s:#ffe6f0}
+.brand{font:700 18px Fraunces,serif;color:var(--tomato);text-align:center}
+.plate{width:150px;height:150px;margin:14px auto 16px;border-radius:50%;background:radial-gradient(circle,#fff 58%,#f1dfc6 59% 64%,#fff 65%);box-shadow:0 8px 0 rgba(0,0,0,.07),0 0 0 6px #fff;display:flex;align-items:center;justify-content:center;gap:2px;font-size:30px}
+.hero{font-size:36px;line-height:1.1;margin:0 0 10px;text-align:center}
+.hl{color:var(--tomato);font-style:italic}
+.sub,.muted{color:var(--mid);font-size:14.5px;line-height:1.55}
+.sub{margin:0 auto 26px;max-width:38ch;text-align:center}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.role{background:var(--paper);border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:20px 14px;text-align:center;color:var(--ink);cursor:pointer;font-family:inherit;transition:.15s}
+.role:hover{transform:translateY(-3px);border-color:var(--c)}
+.role span{font-size:38px;display:block;margin-bottom:8px}
+.role b{display:block;font-size:17px}
+.role small{color:var(--mid);font-size:13px}
+.back,.link{background:none;border:0;color:var(--mid);cursor:pointer;font-family:inherit;font-size:14px;padding:0;font-weight:700}
+.back{margin-bottom:18px}
+.link{color:var(--c,var(--ink));text-decoration:underline;font-size:13.5px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 4px 0 var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--s);color:var(--c);margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:23px}
+.f{margin:14px 0}
+.f label{display:block;font-size:13px;font-weight:700;color:var(--mid);margin-bottom:6px}
+input,textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--ink);font:600 16px Nunito,sans-serif;-webkit-appearance:none;appearance:none;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus{outline:none;border-color:var(--tomato)}
+input:focus,textarea:focus{outline:0;border-color:var(--c,var(--lo));box-shadow:0 0 0 3px var(--s,transparent)}
+textarea{min-height:60px;resize:vertical;margin-bottom:8px}
+.err{color:var(--tomato);font-size:13px;font-weight:700;margin:6px 0}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:var(--c);color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn.ghost{background:#fff;color:var(--mid);border:2px solid var(--line);box-shadow:none}
+.btns{display:flex;gap:8px}
+.btns .btn{padding:10px;font-size:14px}
+.switch{text-align:center;margin:18px 0 0;font-size:14px;color:var(--mid)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.who{display:flex;gap:10px;align-items:center}
+.who b{display:block;font-size:15px}
+.who small{color:var(--mid);font-size:12.5px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--c);background:var(--s);border:2px solid var(--c)}
+.row{display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--mid);cursor:pointer;font-size:15px}
+.idbox{background:var(--tomato-s);border:2px dashed var(--tomato);border-radius:16px;padding:14px 16px;margin-bottom:6px}
+.idbox b{display:block;font-size:22px;color:var(--tomato);margin:2px 0 6px}
+.idbox small{display:block;color:var(--mid);font-size:13px;line-height:1.45}
+h3{font-size:15px;color:var(--cocoa,#5a3a28);margin:22px 0 12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.slot{background:var(--paper);border:2px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px;box-shadow:0 3px 0 var(--line)}
+.slot-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.slot-h b{color:var(--c);font-size:16px}
+.pill{font-size:11.5px;font-weight:700;color:var(--mid);background:var(--s);border-radius:999px;padding:3px 10px}
+.desc{margin:0 0 8px;font-size:15px;line-height:1.45;font-weight:600}
+.none{color:var(--lo);font-size:14px;margin:0}
+.st{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;gap:8px;font-weight:700}
+.st span{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lo)}
+.dot.on{background:var(--leaf)}
+.on-t{color:var(--leaf)}
+.off-t{color:var(--lo)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tagchip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:700 12.5px Nunito,sans-serif;color:var(--mid);cursor:pointer}
+.tagchip.on{background:var(--s);border-color:var(--c);color:var(--ink)}
+.tg{display:inline-block;font-size:12px;font-weight:700;background:var(--s);border-radius:999px;padding:3px 9px;margin:0 4px 6px 0}
+.day{font-size:12px;font-weight:800;color:var(--lo);margin:10px 0 0;text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--mid);font:700 13.5px Nunito,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--leaf);color:#fff;background:var(--leaf)}
+.rstat{margin-top:8px;padding:8px 10px;border-radius:12px;font-size:14px;line-height:1.4}.rstat.none{background:#eef0f4;color:#555}.rstat.wait{background:#fff0c8;color:#7a5200}.rstat.paid{background:#dff5e1;color:#1b6b2a}
+.payqr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.payqr img{border-radius:14px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}.payqr>div{flex:1;min-width:150px;font-size:14px;line-height:1.5}
+.dsearch{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #cfd9ea;font-size:15px;margin:6px 0 10px}.newpt{background:#dbeafe;border:2px solid #9ec0ee;border-radius:16px;padding:12px 14px;margin:12px 0}.newpt p{margin:6px 0;font-size:14px}.badge{background:#d6336c;color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.empty{text-align:center;color:var(--mid);padding:30px 10px;font-size:14px;line-height:1.5}
+.rep{background:var(--paper);border:2px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line);overflow:hidden}
+.rep-h{background:var(--leaf);color:#fff;padding:12px 16px}
+.rep-h b{display:block;font-size:16px}
+.rep-h small{opacity:.9;font-size:12.5px}
+.rep-b{padding:16px}
+.rs{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.ring{width:84px;height:84px;flex:none;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--paper)}
+.ring b{position:relative;font-size:25px}
+.rating{font:700 19px Fraunces,serif}
+.rs small{display:block;color:var(--mid);font-size:13px;margin-top:2px}
+.grp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.g{border:2px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;font-weight:700;color:var(--lo)}
+.g i{display:block;font-size:21px;font-style:normal;margin-bottom:2px;filter:grayscale(1);opacity:.5}
+.g.on{background:var(--leaf-s);border-color:var(--leaf);color:var(--ink)}
+.g.on i{filter:none;opacity:1}
+.nh{font:800 11.5px Nunito,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--leaf);margin:14px 0 6px}
+.notes{font-size:14px;line-height:1.5;margin:0;padding-left:18px}
+.notes li{margin-bottom:4px}
+details summary{cursor:pointer;font:800 11.5px Nunito,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--leaf);margin-top:14px}
+.wk{display:flex;gap:6px;height:96px;margin-top:6px}
+.wk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:11.5px;font-weight:700;color:var(--mid)}
+.wk i{display:block;border-radius:6px 6px 0 0;background:var(--rc);margin-bottom:4px}
+.disc{font-size:12px;color:var(--lo);line-height:1.45;margin:14px 0 0;border-top:2px dashed var(--line);padding-top:10px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+/*extra*/
+.quick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick::-webkit-scrollbar{display:none}
+.qchip{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:700 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.qchip:active{background:var(--s)}
+.ql{font-size:11.5px;font-weight:800;color:var(--lo);text-transform:uppercase;letter-spacing:.07em;margin:2px 0 6px}
+.prev{font-size:13px;color:var(--leaf);min-height:18px;margin:0 0 8px;font-weight:700;line-height:1.4}
+.note{font-size:13.5px;color:var(--mid);line-height:1.45;margin:6px 0 8px;font-weight:600}
+.nut{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.nut div{text-align:center;background:var(--bg);border-radius:10px;padding:7px 2px;font-size:10.5px;font-weight:700;color:var(--mid)}
+.nut b{display:block;font-size:15px;color:var(--ink)}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:4px 0 6px;background:var(--line)}
+.bar i{display:block;height:100%}
+.leg{display:flex;gap:12px;font-size:11.5px;font-weight:700;color:var(--mid);flex-wrap:wrap}
+.plate-row{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:10px}
+.fc{background:var(--paper);border:2px solid var(--line);border-top:5px solid var(--leaf);border-radius:16px;padding:13px 15px;margin-bottom:10px;box-shadow:0 3px 0 var(--line)}
+.mac{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mac span{font-size:12px;font-weight:800;background:var(--bg);border-radius:8px;padding:3px 8px}
+body.wait{cursor:progress}
+.alerts{background:#fff0c8;border:2px solid #f0d28a;border-radius:16px;padding:12px 14px;margin:12px 0}
+.alerts p{margin:6px 0;font-size:14px}
+.alerts small{display:block;color:var(--mid);font-size:12px;margin-top:6px}
+.alerts.help{background:var(--leaf-s);border-color:#b9dcb9}
+.ideas{background:var(--paper);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.ideas.good{border-color:#b9dcb9;background:var(--leaf-s)}
+.ideas p{margin:8px 0;font-size:14px}
+.rbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rb{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:17px;cursor:pointer}
+.rb.on{border-color:var(--c);background:var(--s)}
+.rxs{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.rx{background:var(--s);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.rx i{color:var(--mid);font-style:normal;font-weight:600;margin-left:4px}
+.roles .role.elder{grid-column:1/-1}
+.who{display:grid;gap:10px;margin:22px 0 6px}
+.who div{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px}
+.who b{display:block;font-size:15px;margin-bottom:2px}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 16px}
+.bb{background:var(--paper);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:16px 10px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+.bb span{display:block;font-size:34px;margin-bottom:6px}
+.bb.sos{background:#ffe3df;border-color:#e8482c}
+.bb:active{transform:translateY(2px)}
+.cap{background:#111;color:#fff;border-radius:14px;padding:16px;font-size:26px;line-height:1.3;margin-top:10px;min-height:80px}
+.row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+select{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+body.big{font-size:20px}
+body.big .bb{font-size:20px}
+.alerts.urg{background:#ffe3df;border-color:#e8482c}
+.advice{background:var(--leaf-s);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:8px}
+.btn.stick{position:sticky;bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.rate{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--c)}
+/* ===== v4 theme ===== */
+:root{--bg:#f6f3ff;--paper:#ffffff;--ink:#1d1b3a;--mid:#6a6790;--lo:#a3a1c2;--line:#e6e3f5;--tomato:#ff6b4a;--tomato-s:#ffe9e3;--leaf:#16a37f;--leaf-s:#dcf6ee;--sun:#f5a524;--sun-s:#fff1d3;--berry:#8b5cf6;--berry-s:#ece6ff}
+body{background:linear-gradient(160deg,#fff3ec 0%,#f3efff 55%,#e6f8f2 100%) fixed}
+body::before{height:6px;background:linear-gradient(90deg,#ff6b4a,#f5a524,#16a37f,#8b5cf6)}
+.card,.slot,.rep,.fc,.role{border:1px solid var(--line);box-shadow:0 10px 30px rgba(60,40,120,.08);border-radius:22px}
+.slot{border-top:5px solid var(--c)}
+.role{border-bottom-width:1px;padding:20px 12px}
+.role:hover{box-shadow:0 14px 34px rgba(60,40,120,.16)}
+.role span{width:66px;height:66px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:var(--s)}
+.role.elder{--c:#6d5bd0;--s:#ece6ff}
+.role.parent.elder{--c:#0e9aa7;--s:#d8f3f5}
+.hero{font-size:38px}
+.hl{background:linear-gradient(90deg,#ff6b4a,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandbar{display:flex;justify-content:space-between;align-items:center}
+.brandbar .brand{text-align:left;font-size:20px}
+.loginbtn{background:#1d1b3a;color:#fff;border:0;border-radius:999px;padding:11px 20px;font:800 15px Nunito,sans-serif;cursor:pointer;box-shadow:0 8px 18px rgba(29,27,58,.28)}
+.back{color:var(--ink);font-weight:800;background:#fff;border:1px solid var(--line);padding:8px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(60,40,120,.08)}
+.btn{background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0));border-radius:16px;padding:15px;font-size:16px;box-shadow:0 8px 18px rgba(60,40,120,.18)}
+.btn.ghost{background-image:none}
+.top{background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:0 8px 24px rgba(60,40,120,.08)}
+.ib{border-radius:14px;color:var(--ink);background:#fff}
+.ib.out{width:auto;padding:0 14px;background:#1d1b3a;border-color:#1d1b3a;color:#fff;font:800 13px Nunito,sans-serif}
+.idbox{background:linear-gradient(135deg,#ece6ff,#ffe9e3);border:1px solid #d9d0ff;border-radius:20px}
+.idbox b{color:#4c3fb0}
+.bb{border-radius:22px;border:1px solid var(--line);border-bottom-width:4px;background:#fff;box-shadow:0 6px 16px rgba(60,40,120,.07)}
+.bb span{font-size:38px}
+.bb.sos{background:linear-gradient(160deg,#ff8a6b,#ff5a47);color:#fff;border-color:#e5432e}
+.card.dark{--ink:#f4f6ff;--mid:#c3cbe6;--lo:#93a0c6;--line:#34406b;--paper:#161d3a;background:linear-gradient(160deg,#1a2147,#10162e);border:1px solid #34406b;color:#f4f6ff;box-shadow:0 18px 40px rgba(16,22,46,.45)}
+.card.dark h2{color:#fff;font-size:27px}
+.card.dark .muted{color:#c3cbe6}
+.card.dark .f label{color:#d5dcf5;font-size:14px}
+.card.dark input,.card.dark select{background:#0c1128;color:#fff;border:2px solid #4a5a96;font-size:17px}
+.card.dark input:focus,.card.dark select:focus{border-color:#ffb199;box-shadow:0 0 0 3px rgba(255,177,153,.25)}
+.card.dark input::placeholder{color:#8190bd}
+.card.dark .tag{background:#2a3566;color:#ffd2c4}
+.card.dark .err{color:#ff9d8a}
+.card.dark .link{color:#ffc2b0}
+.card.dark .switch{color:#c3cbe6}
+.card.dark .btn{background-color:#ff7a59;background-image:linear-gradient(135deg,#ff7a59,#ff9f43);font-size:17px;padding:16px}
+/* ===== loading animation ===== */
+#loader{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(246,243,255,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0}
+#loader p{margin:0;font:800 15px Nunito,sans-serif;color:var(--ink)}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid #e6e3f5;border-top-color:#ff6b4a;border-right-color:#8b5cf6;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes ld{to{opacity:1}}
+body.wait #loader,body.boot #loader{display:flex;animation:ld .2s .3s forwards}
+body.boot #loader{animation-delay:0s}
+body.wait::after,body.boot::after{content:'';position:fixed;top:0;left:0;height:4px;width:40%;z-index:61;background:linear-gradient(90deg,#ff6b4a,#f5a524,#8b5cf6);border-radius:0 4px 4px 0;animation:bar 1.1s ease-in-out infinite}
+@keyframes bar{0%{left:-40%}100%{left:100%}}
+.btn.loading{position:relative;color:transparent!important;pointer-events:none}
+.btn.loading::after{content:'';position:absolute;inset:0;margin:auto;width:22px;height:22px;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.wrep{display:block;height:auto;overflow:visible}
+.wrep p{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:15px}
+.wrep p b{text-align:right}
+@media print{body *{visibility:hidden}#weekcard,#weekcard *{visibility:visible}#weekcard{position:absolute;left:0;top:0;width:100%;box-shadow:none}.noprint{display:none!important}}
+/* ===== blank-button fix: every screen now has a colour ===== */
+:root{--c:var(--tomato);--s:var(--tomato-s);--cocoa:#3b2f63}
+.elder{--c:#6d5bd0;--s:#ece6ff}
+.access{--c:#0e9aa7;--s:#d8f3f5}
+.card>p:first-child,.card>.f:first-child{margin-top:0}
+.btn{color:#fff}
+.btn.ghost{color:var(--c)}
+.patient{--c:#d6336c;--s:#fde4ee}
+.doctor{--c:#2563a8;--s:#dbeafe}
+.rdoc{background:#fff;color:#111;border:1px solid #d5d9e0;border-radius:10px;padding:18px;font:13px/1.45 system-ui,Arial,sans-serif;overflow-x:auto;margin-bottom:24px}
+.rdoc h1{font-size:21px;margin:0 0 2px}
+.rdoc .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:10px 0}
+.rdoc .sum{background:#f4f7fb;border:1px solid #d5dce6;padding:8px 12px;margin:10px 0}
+.rdoc table{width:100%;border-collapse:collapse;font-size:12px}
+.rdoc th,.rdoc td{border:1px solid #b9c0cc;padding:5px 6px;vertical-align:top;text-align:left}
+.rdoc th{background:#e9eef6}
+.rdoc .sign{margin-top:26px;display:flex;justify-content:space-between;gap:20px}
+.rdoc .sign div{border-top:1px solid #333;padding-top:4px;width:44%;font-size:12px}
+@media print{@page{size:A4;margin:12mm}.rdoc,.rdoc *{visibility:visible}.rdoc{position:absolute;left:0;top:0;width:100%;border:0;padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loader" aria-live="polite"><div class="spin"></div><p>Please wait…</p></div>
+<div id="toast" class="toast"></div>
+<script>
+/* =====================================================================
+   DATA LAYER (the only part that talks to storage)
+   Uses the chat's shared key-value storage today. To move to your own
+   server, replace Store.get / Store.set with fetch() calls to your backend.
+   Never put secret API keys in this file: anyone who opens the page can
+   read it. Keep keys on the server and let the server check which parent
+   may see which child's data.
+   ===================================================================== */
+/* Supabase connection. The publishable key is designed to be public.
+   NEVER put the secret key (sb_secret_...) in this file. */
+const SUPABASE_URL = "https://qsnidejotavbgtlzducs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__od_MEMtc58mBRI1tlFpAQ_F-h_4MOo";
+const SB = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  global: { fetch: (input, init = {}) => {
+    /* some viewers cannot clone Headers objects; send plain objects instead */
+    if(init.headers && typeof init.headers.entries === 'function' && !Array.isArray(init.headers)){
+      init = Object.assign({}, init, { headers: Object.fromEntries(init.headers.entries()) });
+    }
+    return fetch(input, init);
+  } }
+});
+const MAIL_BASE = 'shakthisarvesh363';   /* usernames become private login addresses like name+username@gmail.com; no mail is sent */
+const mailFor = id => MAIL_BASE + '+' + id + '@gmail.com';   /* usernames become private login emails; no real email is sent */
+const UID = {};                    /* username -> user id, for people this account may see */
+async function loadMe(){
+  const { data: { session } } = await SB.auth.getSession();
+  if(!session) return null;
+  const uid = session.user.id;
+  const r1 = await SB.from('profiles').select('id,username,display_name,role,doctor_id,hospital').eq('id', uid).maybeSingle();
+  if(r1.error) throw r1.error;
+  const me = r1.data; if(!me) return null;
+  const r2 = await SB.from('links').select('parent_id,child_id'); if(r2.error) throw r2.error;
+  const ids = [...new Set(r2.data.flatMap(l => [l.parent_id, l.child_id]))].filter(i => i !== uid);
+  let others = [];
+  if(ids.length){ const r3 = await SB.from('profiles').select('id,username,display_name,role').in('id', ids); if(r3.error) throw r3.error; others = r3.data; }
+  const by = Object.fromEntries(others.map(o => [o.id, o]));
+  const u = { id: uid, username: me.username, displayName: me.display_name, role: me.role, doctorId: me.doctor_id || null, hospital: me.hospital || '', kids: [], parents: [], kidObjs: [], linkCode: '' };
+  UID[me.username] = uid;
+  others.forEach(o => { UID[o.username] = o.id; });
+  r2.data.forEach(l => {
+    if(l.parent_id === uid && by[l.child_id]){ const o = by[l.child_id]; u.kids.push(o.username); u.kidObjs.push({username: o.username, displayName: o.display_name, role: o.role}); }
+    if(l.child_id === uid && by[l.parent_id]) u.parents.push(by[l.parent_id].username);
+  });
+  if(['child', 'elder', 'access', 'patient'].includes(me.role)){
+    const r4 = await SB.from('link_codes').select('code').eq('child_id', uid).maybeSingle();
+    u.linkCode = r4.data ? r4.data.code : '';
+  }
+  return u;
+}
+const API = {
+  getMeals: async c => { const r = await SB.from('meals_data').select('data').eq('child_id', UID[c]).maybeSingle(); if(r.error) throw r.error; return (r.data ? r.data.data : []).map(e => e && e.meal === 'Snacks' ? Object.assign(e, {meal: 'EveningSnack'}) : e); },
+  putMeals: async (c, l) => { const r = await SB.from('meals_data').upsert({ child_id: UID[c], data: l }); if(r.error) throw r.error; },
+  /* every parent keeps their own "seen" + cheer record; a child sees all of them */
+  getSeenRows: async c => { const r = await SB.from('seen_data').select('data').eq('child_id', UID[c]); if(r.error) throw r.error; return (r.data || []).map(x => x.data || {}); },
+  mergeSeen: rows => { const out = {}; rows.forEach(row => Object.entries(row).forEach(([k, v]) => { if(!out[k] || v.at > out[k].at) out[k] = v; })); return out; },
+  getSeen: async c => API.mergeSeen(await API.getSeenRows(c)),
+  putSeen: async (c, m) => { const r = await SB.from('seen_data').upsert({ child_id: UID[c], parent_id: S.user.id, data: m }); if(r.error) throw r.error; },
+  react: async (c, e, key) => {
+    const r = await SB.from('seen_data').select('data').eq('child_id', UID[c]).eq('parent_id', S.user.id).maybeSingle();
+    if(r.error) throw r.error;
+    const sn = r.data ? r.data.data : {};
+    let cur = sn[e.id];
+    if(!cur || cur.rev !== e.time) cur = { by: S.user.displayName, at: new Date().toISOString(), rev: e.time };
+    if(cur.react === key){ delete cur.react; delete cur.u; } else { cur.react = key; cur.u = S.user.username; }
+    sn[e.id] = cur;
+    await API.putSeen(c, sn);
+  }
+};
+async function hashPw(pw, salt){
+  try{
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }catch(e){ return pw; }
+}
+
+/* =====================================================================
+   SOUTH INDIAN FOOD DATABASE
+   Rounded typical values for ONE home serving. Real values vary by
+   recipe and portion; the NIN/ICMR Indian Food Composition Tables are
+   the standard reference.
+   [id, name, emoji, serving, kcal, protein g, carbs g, fat g, fibre g, food groups, aliases, note, fried/sweet flag]
+   ===================================================================== */
+const FOODS = [
+['idli','Idli','🍚','2 pieces',120,4,24,.5,1.5,['grain'],'idly,idlis','Steamed and fermented, light on the stomach. Add sambar for protein and fibre.'],
+['dosa','Dosa','🥞','1 plain dosa',135,3,25,2.5,1,['grain'],'dosai,dose,dosas,plain dosa','Fermented rice and lentil crepe. Good energy; pair with sambar.'],
+['masala-dosa','Masala dosa','🌯','1 dosa with potato',260,5,38,9,3,['grain','veg'],'masala dosai,masala dose','Potato filling adds energy and a little veg. Oil makes it richer.'],
+['rava-dosa','Rava dosa','🥞','1 dosa',170,4,28,4.5,1.5,['grain'],'rava dosai,set dosa,sooji dosa','Crisp semolina dosa. Choose with sambar or chutney.'],
+['ragi-dosa','Ragi dosa','🥞','1 dosa',120,3,22,2,2.5,['grain'],'ragi dosai,nachni dosa,ragi dose','Finger millet is rich in calcium and fibre.'],
+['uttapam','Uttapam','🥘','1 uttapam',170,5,27,4.5,2,['grain','veg'],'uthappam,oothappam,uttappam','Thick dosa topped with onion, tomato and veg.'],
+['pongal','Ven pongal','🍲','1 cup',250,7,38,8,2,['grain','protein'],'pongal,ven pongal,khara pongal','Rice and moong dal with ghee: filling comfort food.'],
+['upma','Upma','🍲','1 cup',190,5,30,6,3,['grain'],'upma,uppittu,rava upma,uppuma','Semolina with veg. Add peanuts or veg for more fibre and protein.'],
+['vada','Medu vada','🍩','2 pieces',210,6,20,11,3,['protein'],'vada,medu vada,vadai,wada,vadas','Urad dal gives protein, but it is deep fried. Best in moderation.',1],
+['appam','Appam','🥞','2 pieces',130,2,25,2,1,['grain'],'appam,palappam,appams','Soft fermented rice pancake with a lacy edge.'],
+['idiyappam','Idiyappam','🍜','3 pieces',160,3,34,1,1.5,['grain'],'idiyappam,string hoppers,noolputtu','Steamed rice noodles. Low fat; pair with veg kurma or sambar.'],
+['puttu','Puttu','🍚','1 cup with coconut',210,4,38,5,2.5,['grain'],'puttu','Steamed rice or ragi flour cylinders layered with coconut.'],
+['paniyaram','Kuzhi paniyaram','🧆','4 pieces',170,5,27,5,2,['grain'],'paniyaram,kuzhi paniyaram,paddu,appe','Small fermented dumplings cooked in a pan with little oil.'],
+['rice','Rice','🍚','1 cup cooked',200,4,44,.5,.6,['grain'],'rice,steamed rice,white rice,sadam,chawal,annam','Main source of energy. Balance it with dal, veg and curd.'],
+['sambar-rice','Sambar rice','🍛','1 plate',300,9,50,7,4,['grain','protein','veg'],'sambar rice,sambar sadam','Rice, dal and vegetables in one dish: a balanced meal.'],
+['curd-rice','Curd rice','🍚','1 cup',230,6,34,7,1,['grain','dairy'],'curd rice,thayir sadam,mosaru anna,perugu annam,daddojanam','Cooling and gentle on the stomach. Gives calcium and probiotics.'],
+['lemon-rice','Lemon rice','🍋','1 cup',250,5,42,7,2,['grain'],'lemon rice,chitranna,elumichai sadam','Tangy tempered rice. Add curd or a veg side.'],
+['tamarind-rice','Tamarind rice','🍛','1 cup',280,5,44,9,2,['grain'],'puliyodarai,puliyogare,tamarind rice,pulihora,puliyodharai','Tangy and rich in oil. Enjoy with curd and a veg side.'],
+['bisi-bele-bath','Bisi bele bath','🍲','1 cup',290,9,42,9,5,['grain','protein','veg'],'bisi bele bath,bisibelebath,bisi bele huli anna','Rice, dal and veg cooked together: high in fibre.'],
+['ragi-mudde','Ragi mudde','🟤','1 ball',200,4,42,1,4,['grain'],'ragi mudde,ragi ball,ragi kali,kali','Finger millet ball: calcium, iron and fibre. Eat with sambar or saaru.'],
+['sambar','Sambar','🥣','1 bowl (150 ml)',100,5,14,3,3.5,['protein','veg'],'sambar,sambhar,sambaar','Dal and vegetables: plant protein and fibre. A great pairing with idli, dosa or rice.'],
+['rasam','Rasam','🍵','1 bowl',45,1.5,7,1.5,1,['veg'],'rasam,saaru,charu','Light and tangy with tomato, tamarind and pepper. Hydrating and easy to digest.'],
+['kootu','Kootu','🥘','1/2 cup',95,4,11,3.5,3.5,['protein','veg'],'kootu,koottu,dalma','Veg and lentils with coconut: good protein and fibre.'],
+['poriyal','Poriyal','🥬','1/2 cup',70,2,8,3.5,3,['veg'],'poriyal,palya,thoran,veg fry,stir fry,vegetable fry','Dry stir-fried veg with coconut. A simple way to add fibre.'],
+['avial','Avial','🥥','1/2 cup',110,2.5,8,7.5,3,['veg'],'avial,aviyal','Mixed veg in coconut and curd. Fibre-rich.'],
+['coconut-chutney','Coconut chutney','🥥','2 tbsp',60,1,3,5,1.5,[],'coconut chutney,thengai chutney,chutney,chutneys','Tasty, but coconut is rich in fat. A spoonful or two is enough.'],
+['curd','Curd','🥛','1 bowl',60,3.5,5,3,0,['dairy'],'curd,yogurt,yoghurt,thayir,dahi,mosaru','Calcium, protein and probiotics.'],
+['buttermilk','Buttermilk','🥛','1 glass',40,2,4,1.5,0,['dairy','water'],'buttermilk,moru,majjige,mor,chaas','Light, cooling and hydrating.'],
+['egg','Egg','🥚','1 boiled egg',75,6,.5,5,0,['protein'],'egg,eggs,omelette,omelet,boiled egg,anda,muttai','Complete protein with vitamin B12.'],
+['fish-curry','Fish curry','🐟','1 bowl with fish',160,15,5,8,1,['protein'],'fish curry,fish,meen kuzhambu,meen curry,meen','Lean protein, plus healthy fats if it is an oily fish.'],
+['chicken-curry','Chicken curry','🍗','1 bowl',210,18,6,12,1,['protein'],'chicken curry,chicken,kozhi curry,chettinad chicken','Good protein. Best with rice and veg.'],
+['sundal','Sundal','🫘','1/2 cup',130,7,18,3,5,['protein'],'sundal,chickpea,chana,channa,kondakadalai','Tempered chickpeas: protein and fibre. A great snack.'],
+['banana','Banana','🍌','1 medium',105,1,27,.4,3,['fruit'],'banana,bananas,vazhaipazham,nendran,pazham','Quick energy with potassium.'],
+['mango','Mango','🥭','1 cup sliced',100,1,25,.5,2.6,['fruit'],'mango,mangoes,maambazham','Rich in vitamins A and C.'],
+['papaya','Papaya','🍈','1 cup',60,1,15,.4,2.5,['fruit'],'papaya,pappali','Vitamin C and fibre; supports digestion.'],
+['guava','Guava','🍐','1 medium',50,2,10,.5,5,['fruit'],'guava,koyya,seebe','Very high in vitamin C and fibre.'],
+['apple','Apple','🍎','1 medium',95,.5,25,.3,4,['fruit'],'apple,apples','Fibre-rich snack.'],
+['orange','Orange','🍊','1 medium',60,1,15,.2,3,['fruit'],'orange,oranges,mosambi,sweet lime','Vitamin C.'],
+['coconut-water','Coconut water','🥥','1 glass',45,.5,10,0,1,['water'],'coconut water,tender coconut,elaneer,ilaneer,elanir','Natural electrolytes and hydrating.'],
+['water','Water','💧','1 glass',0,0,0,0,0,['water'],'water,drinking water','Best drink for hydration.'],
+['filter-coffee','Filter coffee','☕','1 cup with milk',60,2,8,2.5,0,['dairy'],'filter coffee,coffee,kaapi','Milk adds a little calcium. Caffeine is best limited for children.'],
+['payasam','Payasam','🍮','1/2 cup',200,4,32,6,.5,['treat'],'payasam,payasa,kheer,paayasam','Sweet dessert with milk, jaggery or sugar. A festive treat.',1],
+['murukku','Murukku','🥨','small handful',150,3,17,8,1,['treat'],'murukku,chakli,mixture,chakkli','Crunchy fried snack. Keep it occasional.',1],
+['bajji','Bajji / bonda','🧅','2 pieces',220,4,22,12,2,['treat'],'bajji,bonda,pakoda,pakora,bhajji,bondas','Deep-fried snack. Enjoy occasionally.',1],
+['roti','Roti / chapati','🫓','1 roti',100,3,18,2,2.5,['grain'],'chapati,chapathi,phulka,roti,rotis','Whole wheat flatbread; good fibre.'],
+['paratha','Paratha','🫓','1 paratha',260,5,34,11,3,['grain'],'paratha,parantha,aloo paratha,gobi paratha','Pan-fried with oil or ghee; richer than roti.'],
+['parotta','Parotta','🥯','1 piece',300,6,40,13,1,['grain'],'parotta,porotta,kerala parotta,veechu parotta','Layered refined-flour bread, rich in oil. Occasional.',1],
+['naan','Naan','🫓','1 piece',260,8,45,5,2,['grain'],'naan,butter naan,garlic naan,kulcha','Refined flour bread; pair with dal or veg.'],
+['puri','Poori','🥟','2 pieces',250,4,28,13,1.5,['treat'],'poori,puri,pooris,bhatura,bature','Deep-fried bread. Enjoy occasionally.',1],
+['dal-tadka','Dal','🥣','1 bowl',150,8,20,4,5,['protein'],'dal,dhal,dal tadka,dal fry,toor dal,moong dal,paruppu,dal curry','Lentils: plant protein and fibre.'],
+['rajma','Rajma','🫘','1 bowl',200,10,30,4,8,['protein'],'rajma,kidney beans','Kidney beans: protein and lots of fibre.'],
+['chole','Chole','🫘','1 bowl',230,10,32,7,8,['protein'],'chole,chana masala,channa,chickpea curry,kondakadalai','Chickpea curry, filling and rich in fibre.'],
+['paneer-curry','Paneer curry','🧀','1 bowl',280,13,9,21,2,['protein','dairy'],'paneer butter masala,paneer curry,paneer masala,kadai paneer,palak paneer,paneer','Paneer gives protein and calcium; gravies add fat.'],
+['aloo-gobi','Aloo gobi','🥔','1/2 cup',120,3,16,5,3.5,['veg'],'aloo gobi,gobi,cauliflower,aloo,potato curry,aloo sabzi,urulai','A light dry curry of potato and cauliflower.'],
+['mixed-veg','Mixed vegetable curry','🥗','1/2 cup',90,3,11,4,3.5,['veg'],'mixed veg,sabzi,vegetable curry,veg curry,mixed vegetable','A good mix of vitamins and fibre.'],
+['palak','Palak / spinach','🥬','1/2 cup',60,3.5,6,2.5,3,['veg'],'palak,spinach,keerai,greens,dal palak,sag','Leafy greens rich in iron and folate.'],
+['khichdi','Khichdi','🍲','1 bowl',220,8,36,5,3,['grain','protein'],'khichdi,kichadi,dal khichdi','Rice and lentils: gentle and filling.'],
+['poha','Poha','🍛','1 plate',250,5,40,8,2,['grain'],'poha,aval,flattened rice,aval upma','Flattened rice: a light breakfast.'],
+['oats','Oats porridge','🥣','1 bowl with milk',190,8,30,4,4,['grain','dairy'],'oats,oatmeal,porridge,oats upma','Oats are rich in soluble fibre.'],
+['cornflakes','Cornflakes with milk','🥣','1 bowl',200,6,36,3,1,['grain','dairy'],'cornflakes,corn flakes,cereal,muesli','Choose unsweetened cereal.'],
+['biryani','Veg biryani','🍛','1 plate',380,8,58,13,3,['grain','veg'],'veg biryani,vegetable biryani,pulao,pulav,biryani rice','Spiced rice; add raita for balance.'],
+['chicken-biryani','Chicken / mutton biryani','🍗','1 plate',480,24,58,16,2,['grain','protein'],'chicken biryani,mutton biryani,biryani,dum biryani,egg biryani','Rich and filling; keep the portion moderate.'],
+['fried-rice','Fried rice','🍚','1 plate',350,8,52,12,2,['grain'],'fried rice,egg fried rice,schezwan rice,veg fried rice','Oil and sauces add calories; add veggies.'],
+['noodles','Noodles / pasta','🍜','1 plate',360,9,55,11,2.5,['grain'],'noodles,hakka noodles,chow mein,schezwan noodles,pasta,maggi,instant noodles','Refined flour; add extra veggies.'],
+['manchurian','Gobi manchurian','🥦','1/2 cup',240,4,22,15,2.5,['veg','treat'],'gobi manchurian,manchurian,chilli gobi,chilli paneer,chilli chicken','Fried and sauced: an occasional treat.',1],
+['samosa','Samosa / kachori','🥟','1 piece',260,4,28,15,2,['treat'],'samosa,samosas,kachori,patties,puff','Deep-fried pastry. Occasional.',1],
+['pav-bhaji','Pav bhaji','🍛','1 plate',400,9,56,16,6,['veg','grain'],'pav bhaji,pavbhaji,vada pav,misal pav','Mashed veg with buttered bread.'],
+['chaat','Chaat / bhel','🥗','1 plate',230,5,38,7,4,['veg'],'chaat,bhel,bhel puri,pani puri,golgappa,sev puri,puchka','Tangy street snack; watch the salt.'],
+['sandwich','Veg sandwich','🥪','1 sandwich',260,8,38,8,3,['grain','veg'],'sandwich,veg sandwich,grilled sandwich,sandwiches,toast','Add paneer, egg or veggies for balance.'],
+['bread-butter','Bread and jam','🍞','2 slices',180,4,32,4,1.5,['grain'],'bread,bread jam,bread butter,jam,butter','White bread has little fibre; try whole wheat.'],
+['pizza','Pizza','🍕','2 slices',560,22,66,22,4,['treat','grain','dairy'],'pizza,pizzas','Cheesy and heavy; enjoy occasionally.',1],
+['burger','Burger','🍔','1 burger',500,22,45,25,3,['treat','protein'],'burger,burgers,cheeseburger,chicken burger,veg burger','A fast-food meal; keep it occasional.',1],
+['french-fries','French fries / chips','🍟','1 medium',350,4,44,17,4,['treat'],'french fries,fries,chips,potato chips,wafers','Deep fried; occasional.',1],
+['omelette','Omelette / egg dishes','🍳','2-egg omelette',190,13,2,14,0,['protein'],'omelette,omelet,egg omelette,scrambled egg,egg bhurji,half boil,fried egg,egg curry','Eggs give protein and vitamin B12.'],
+['sprouts','Sprouts salad','🥗','1 cup',130,9,20,1,6,['protein','veg'],'sprouts,sprout salad,sprouted moong,moong sprouts','Sprouted pulses: protein and fibre.'],
+['salad','Salad','🥗','1 bowl',50,2,10,.5,3,['veg'],'salad,green salad,cucumber,carrot,raw vegetables,veg salad,beetroot','Fresh veg: fibre and vitamins.'],
+['soup','Vegetable soup','🥣','1 bowl',80,3,12,2,3,['veg'],'soup,vegetable soup,tomato soup,sweet corn soup,clear soup','Warm and light.'],
+['fish-fry','Fish','🐟','1 piece',210,19,8,11,.5,['protein'],'fish fry,fried fish,fish,tawa fish,grilled fish','Fish: protein and healthy fats; grilled is lighter.'],
+['prawn','Prawn curry','🦐','1 bowl',180,20,6,8,1,['protein'],'prawn,prawns,shrimp,prawn curry,prawn fry,crab','Lean seafood protein.'],
+['mutton','Mutton / beef / pork curry','🍖','1 bowl',300,22,6,21,1,['protein'],'mutton,mutton curry,lamb,mutton gravy,beef curry,pork curry,beef,pork','Rich in iron but high in fat; keep portions small.'],
+['chicken-fry','Chicken (fried or grilled)','🍗','2 pieces',320,26,10,20,.5,['protein'],'chicken fry,fried chicken,chicken 65,tandoori chicken,grilled chicken,chicken','Protein-rich; grilled is lighter than fried.',1],
+['tofu','Tofu / soya','🧊','1/2 cup',90,10,3,5,1,['protein'],'tofu,soya,soy chunks,meal maker,soya chunks','Plant protein.'],
+['peanuts','Peanuts / nuts','🥜','small handful',170,7,6,14,2.5,['protein'],'peanuts,groundnut,nuts,almonds,cashew,walnut,badam,dry fruits,peanut','Healthy fats and protein; keep to a handful.'],
+['milk','Milk','🥛','1 glass',120,6,9,6,0,['dairy'],'milk,warm milk,boost,horlicks,milkshake','Calcium and protein.'],
+['lassi','Lassi / raita','🥛','1 glass',180,6,25,6,0,['dairy'],'lassi,sweet lassi,raita,curd raita','Cool yogurt drink; sweet versions add sugar.'],
+['tea','Tea','🍵','1 cup with milk',70,2,10,2.5,0,['dairy'],'tea,chai,masala chai,green tea,black tea','Go easy on sugar and strong tea.'],
+['juice','Fruit juice','🧃','1 glass',120,1,28,0,.5,['fruit'],'juice,fruit juice,orange juice,mango juice,packaged juice,mosambi juice,sugarcane juice','Whole fruit is better; juice has less fibre and more sugar.'],
+['soft-drink','Soft drink','🥤','1 can',140,0,35,0,0,['treat'],'cola,coke,pepsi,soda,soft drink,fanta,sprite,thums up,energy drink,cool drink','Mostly sugar; keep it occasional.'],
+['watermelon','Watermelon / melon','🍉','2 cups',90,2,23,.5,1,['fruit'],'watermelon,melon,muskmelon,kharbuja','Hydrating fruit.'],
+['grapes','Grapes','🍇','1 cup',100,1,26,.2,1.5,['fruit'],'grapes,grape,raisins','Sweet fruit; a cup is plenty.'],
+['pomegranate','Pomegranate','🍎','1/2 cup',70,1.5,16,1,3.5,['fruit'],'pomegranate,anar,anaar','Rich in antioxidants and fibre.'],
+['pineapple','Pineapple','🍍','1 cup',80,1,21,.2,2.3,['fruit'],'pineapple,pineapples','Rich in vitamin C.'],
+['pear-plum','Pear, plum and other fruit','🍐','1 medium',100,.6,27,.2,5,['fruit'],'pear,plum,peach,kiwi,strawberry,berries,sapota,chikoo,custard apple,jackfruit,dates,fig,lychee','Whole fruits add fibre and vitamins.'],
+['mithai','Indian sweets','🍡','2 pieces',300,4,45,12,.5,['treat'],'gulab jamun,gulabjamun,rasgulla,jalebi,laddu,ladoo,barfi,burfi,halwa,mysore pak,sweet,sweets,kesari,rasmalai,peda,mithai','Sugary and rich; a festive treat.',1],
+['ice-cream','Ice cream','🍨','1 scoop',140,2.5,17,7,.5,['treat','dairy'],'ice cream,icecream,kulfi,gelato','Sweet and creamy; occasional.'],
+['cake','Cake / biscuits / chocolate','🍰','1 slice',340,4,48,15,1,['treat'],'cake,pastry,brownie,cookies,cookie,biscuit,biscuits,donut,doughnut,cupcake,chocolate,chocolates,candy','Sugar and refined flour; occasional.'],
+['pesarattu','Pesarattu','🥞','1 dosa',150,8,22,3,3,['grain','protein'],'pesarattu,green gram dosa,moong dosa,moong chilla,besan chilla','Green gram dosa: protein-rich.'],
+['sambar-vada','Sambar vada / dahi vada','🍩','2 vada in sambar',300,9,33,14,4,['protein'],'sambar vada,vada sambar,rasa vadai,dahi vada,thayir vadai','Fried, but served with sambar or curd.',1],
+['kurma','Veg kurma','🥘','1/2 cup',150,4,12,10,3,['veg'],'kurma,veg kurma,korma,saagu,vegetable korma','Coconut-based vegetable gravy.'],
+['mor-kuzhambu','Mor kuzhambu / kadhi','🥣','1/2 cup',90,3,8,5,.5,['dairy'],'mor kuzhambu,more kuzhambu,kadhi,majjige huli','A yogurt-based curry.'],
+['tomato-rice','Tomato / flavoured rice','🍅','1 cup',240,5,42,6,2,['grain','veg'],'tomato rice,tomato bath,vegetable rice,veg rice,coconut rice,pudina rice','Flavoured rice; add curd or egg.'],
+['ragi-malt','Ragi malt / kanji','🥤','1 glass',110,3,22,1.5,2,['grain'],'ragi malt,ragi kanji,kanji,ragi porridge,ragi ambli,kool,kuzhu','Finger millet drink: calcium and fibre.'],
+['kozhukattai','Kozhukattai / modak','🥟','3 pieces',210,4,40,4,2,['grain'],'kozhukattai,modak,pidi kozhukattai','Steamed rice dumplings.'],
+['dhokla','Dhokla','🧽','3 pieces',160,6,26,3,2,['grain','protein'],'dhokla,khaman,idada,thepla,handvo','Steamed gram flour snack.'],
+['millet','Millets / quinoa','🌾','1 cup cooked',180,5,36,2,5,['grain'],'millet,millets,foxtail millet,kambu,kezhvaragu,jowar,bajra,ragi roti,thinai,samai,varagu,quinoa','Millets: fibre, minerals and slow energy.']
+].map(a => ({id: a[0], name: a[1], em: a[2], srv: a[3], kcal: a[4], p: a[5], c: a[6], f: a[7], fib: a[8], tags: a[9], al: a[10], note: a[11], fry: a[12] || 0}));
+const FOOD = Object.fromEntries(FOODS.map(f => [f.id, f]));
+
+/* what to suggest at each meal */
+const SUG = {
+  Breakfast: ['roti','poha','oats','omelette','pesarattu','dhokla','milk','sprouts','idli','dosa','pongal','upma','vada','uttapam','ragi-dosa','appam','idiyappam','puttu','sambar','coconut-chutney','egg','banana','curd','filter-coffee'],
+  Lunch: ['roti','dal-tadka','mixed-veg','palak','khichdi','tomato-rice','salad','millet','rice','sambar','rasam','curd-rice','poriyal','kootu','avial','sambar-rice','lemon-rice','bisi-bele-bath','fish-curry','chicken-curry','egg','curd','buttermilk'],
+  Dinner: ['roti','dal-tadka','khichdi','soup','salad','millet','omelette','mixed-veg','dosa','idli','ragi-mudde','rice','rasam','sambar','curd-rice','poriyal','upma','pongal','sundal','egg','banana','curd']
+};
+
+/* dish detection: longest names first, so "curd rice" is not also counted as "curd" + "rice" */
+const ALIAS = [];
+FOODS.forEach(f => [f.name.toLowerCase(), ...f.al.split(',')].forEach(a => { a = a.trim(); if(a && !ALIAS.some(x => x[0] === a)) ALIAS.push([a, f.id]); }));
+ALIAS.sort((x, y) => y[0].length - x[0].length);
+const ALIAS_RE = ALIAS.map(([a, id]) => [new RegExp('(^|[^a-z])(' + a.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + ')(?=$|[^a-z])', 'g'), id]);
+function detect(text){
+  let t = ' ' + String(text || '').toLowerCase() + ' ';
+  const ids = [];
+  ALIAS_RE.forEach(([re, id]) => { re.lastIndex = 0; if(re.test(t)){ if(!ids.includes(id)) ids.push(id); re.lastIndex = 0; t = t.replace(re, '$1 '); } });
+  return ids;
+}
+
+const TAGS = [['protein','🥚','Protein'],['veg','🥦','Veggies'],['fruit','🍎','Fruit'],['grain','🍞','Grains'],['dairy','🥛','Dairy'],['water','💧','Water'],['treat','🍟','Treat']];
+const tagLabel = k => { const t = TAGS.find(x => x[0] === k); return t ? t[1] + ' ' + t[2] : ''; };
+const derivedTags = ids => [...new Set(ids.flatMap(id => FOOD[id] ? FOOD[id].tags : []))];
+
+/* ===== helpers ===== */
+const MEALS = ['Breakfast', 'Lunch', 'Dinner'];
+const SLOTS = [...MEALS, 'MorningSnack', 'EveningSnack'];
+const LBL = {MorningSnack: 'Morning snacks', EveningSnack: 'Evening snacks', Snacks: 'Snacks'};
+const lbl = m => LBL[m] || m;
+SUG.MorningSnack = ['milk','tea','sprouts','peanuts','papaya','apple','salad','juice'];
+SUG.EveningSnack = ['sundal','tea','chaat','dhokla','grapes','pomegranate','lassi','watermelon'];
+const $ = s => document.querySelector(s);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+const dstr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dstr(new Date());
+const fmtTime = iso => new Date(iso).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const initials = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const rnd = x => Math.round(x);
+function fmtDay(ds){
+  if(ds === today()) return 'Today';
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if(ds === dstr(y)) return 'Yesterday';
+  const [Y, M, D] = ds.split('-').map(Number);
+  return new Date(Y, M - 1, D).toLocaleDateString([], {month: 'short', day: 'numeric'});
+}
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function setErr(msg, id){ const e = $('#' + (id || 'err')); if(e) e.textContent = msg; }
+
+/* ===== state ===== */
+let S = {view: 'landing', prev: 'landing', role: null, mode: 'login', user: null, editing: null, kids: [], active: null, meals: [], showAdd: false};
+
+/* ===== views ===== */
+const seenHtml = e => e.seen
+  ? `<span><i class="dot on"></i><i class="on-t" style="font-style:normal">Seen by ${esc(e.seenBy)} · ${fmtTime(e.seenAt)}</i></span>`
+  : `<span><i class="dot"></i><i class="off-t" style="font-style:normal">Not seen yet</i></span>`;
+
+/* ===== v3 helpers: install, alerts, cheers, ideas ===== */
+let ICON192 = '', deferredInstall = null;
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const helpHtml = () => S.help ? `<div class="alerts help"><b>📲 Put Family Table on your home screen</b>
+  <p><b>iPhone (Safari):</b> tap the Share button, then "Add to Home Screen".</p>
+  <p><b>Android (Chrome):</b> tap the ⋮ menu, then "Install app" or "Add to Home screen".</p>
+  <button class="link" data-act="closeHelp">Close</button></div>` : '';
+const dayDiff = ds => Math.round((new Date(today() + 'T00:00:00') - new Date(ds + 'T00:00:00')) / 86400000);
+
+const REACTS = [['yum','😋','Yum!'],['great','👏','Great job'],['veg','🥗','More veggies?'],['love','❤️','Love it']];
+const reactOf = k => REACTS.find(r => r[0] === k);
+const reactsHtml = e => { const h = (e.reacts || []).map(r => { const d = reactOf(r.react); return d ? `<span class="rx">${d[1]} ${d[2]} <i>${esc(r.by)}</i></span>` : ''; }).join(''); return h ? `<div class="rxs">${h}</div>` : ''; };
+const reactBtns = e => `<div class="rbar">${REACTS.map(r => `<button class="rb ${(e.reacts || []).some(x => x.u === S.user.username && x.react === r[0]) ? 'on' : ''}" data-act="react" data-v="${e.id}|${r[0]}" title="${r[2]}" aria-label="${r[2]}">${r[1]}</button>`).join('')}</div>`;
+
+const CUT = {Breakfast: 10, Lunch: 15, Dinner: 21};
+/* ===== seniors, communication board, sugar log ===== */
+const EMPTY_ELDER = () => ({p: {}, sugar: [], msgs: [], ok: [], taken: [], bp: [], br: [], notes: []});
+API.getElder = async c => { const r = await SB.from('elder_data').select('data').eq('owner_id', UID[c]).maybeSingle(); if(r.error) throw r.error; return Object.assign(EMPTY_ELDER(), r.data ? r.data.data : {}); };
+API.putElder = async (c, d) => { const r = await SB.from('elder_data').upsert({ owner_id: UID[c], data: d }); if(r.error) throw r.error; };
+const BOARD = [['help','🆘','I need help'],['sick','🤕','I do not feel well'],['med','💊','I took my medicine'],['needmed','💊','I need my medicine'],['food','🍽️','I am hungry'],['water','💧','I need water'],['ate','🍛','I have eaten'],['sweet','🍬','I need something sweet']];
+const sugarStatus = v => v < 54 ? ['urgent', 'Very low'] : v < 70 ? ['low', 'Low'] : v <= 180 ? ['ok', 'In common range'] : v <= 250 ? ['high', 'High'] : ['vhigh', 'Very high'];
+const sugarAdvice = v => v < 54 ? 'Very low. Take 15 g of fast sugar (3 glucose tablets or half a cup of juice) and recheck in 15 minutes. If confused or faint, call 112.'
+  : v < 70 ? 'Low. Take 15 g of fast sugar (half a cup of juice) and recheck in 15 minutes.'
+  : v > 250 ? 'Very high. Drink water and call your doctor today. If very unwell, call 112.'
+  : v > 180 ? 'High. Drink water and tell your family.'
+  : 'In the common range 👍';
+const when = iso => { const d = new Date(iso), same = d.toDateString() === new Date().toDateString(); return (same ? 'today ' : d.toLocaleDateString([], {day: 'numeric', month: 'short'}) + ' ') + d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); };
+function speak(text){ try{ const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} try{ navigator.vibrate && navigator.vibrate(200); }catch(e){} }
+async function mutElder(fn){
+  const d = await API.getElder(S.user.username); fn(d);
+  d.msgs = d.msgs.slice(-50); d.sugar = d.sugar.slice(-60); d.ok = d.ok.slice(-30); d.taken = (d.taken || []).slice(-100); d.bp = (d.bp || []).slice(-120); d.br = (d.br || []).slice(-60); d.notes = (d.notes || []).slice(-60);
+  await API.putElder(S.user.username, d); S.elder = d; render();
+}
+/* ===== medical intelligence (rule-based, not a diagnosis) ===== */
+const SYMP = [['chest','🫀','Chest pain or pressure',1],['breath','😮‍💨','Trouble breathing',1],['stroke','🗣️','Face drooping, weak arm or slurred speech',1],['faint','😵','Fainting or confusion',1],['shaky','🥶','Shaky, sweaty or hungry',0],['dizzy','😵‍💫','Dizzy or very thirsty',0]];
+const symMsgHtml = () => S.sym ? `<div class="alerts ${S.sym.u ? 'urg' : ''}"><b>${S.sym.u ? '🚨 Call 112 now' : 'Please take care'}</b><p>${esc(S.sym.t)}</p><button class="link" data-act="symclose">Close</button></div>` : '';
+const symptomHtml = () => `<h3>🩺 Not feeling well?</h3><div class="board">${SYMP.map(x => `<button class="bb ${x[3] ? 'sos' : ''}" data-act="sym" data-v="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('')}</div>`;
+function sugarInsights(d, meals){
+  const wk = 7 * 864e5, r = d.sugar.filter(x => Date.now() - new Date(x.t) < wk);
+  if(r.length < 3) return null;
+  const avg = a => Math.round(a.reduce((s, x) => s + x.v, 0) / a.length);
+  const out = {avg: avg(r), pct: Math.round(100 * r.filter(x => x.v >= 70 && x.v <= 180).length / r.length), lows: r.filter(x => x.v < 70).length, highs: r.filter(x => x.v > 180).length, notes: []};
+  const prev = d.sugar.filter(x => { const a = Date.now() - new Date(x.t); return a >= wk && a < 2 * wk; });
+  if(prev.length >= 3){ const df = out.avg - avg(prev); if(Math.abs(df) >= 15) out.notes.push(`Your average is ${df > 0 ? 'up' : 'down'} ${Math.abs(df)} mg/dL compared with the week before.`); }
+  const hi = [], lo = [];
+  r.forEach(x => {
+    const m = meals.filter(e => e.time && new Date(e.time) <= new Date(x.t) && new Date(x.t) - new Date(e.time) < 4 * 36e5).sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+    if(!m) return;
+    const carbs = (m.foods || []).reduce((t, id) => t + (FOOD[id] ? FOOD[id].c : 0), 0);
+    (carbs >= 60 ? hi : lo).push(x);
+  });
+  if(hi.length >= 2 && lo.length >= 2 && avg(hi) - avg(lo) >= 20) out.notes.push(`Readings within 4 hours after higher-carb meals averaged ${avg(hi)} mg/dL, compared with ${avg(lo)} after lighter meals. Smaller rice or tiffin portions with more vegetables or protein may help. Ask your doctor or a dietitian.`);
+  if(out.lows >= 2) out.notes.push('There were low readings more than once this week. Please tell your doctor, as medicines may need adjusting.');
+  return out;
+}
+function insightsHtml(){
+  const d = S.elder; if(!d) return '';
+  const i = sugarInsights(d, S.meals);
+  if(!i) return d.p.diabetic ? '<p class="muted">Save at least 3 readings this week to see sugar insights.</p>' : '';
+  return `<h3>📊 Sugar insights (7 days)</h3><div class="card"><p><b>${i.avg}</b> mg/dL average · <b>${i.pct}%</b> in the common range · ${i.lows} low · ${i.highs} high</p>${i.notes.map(n => `<p>💡 ${esc(n)}</p>`).join('')}<p class="disc">Not a diagnosis.</p></div>`;
+}
+const medDone = (d, m) => (d.taken || []).some(x => x.id === m.id && x.d === today());
+function medsHtml(){
+  const d = S.elder || EMPTY_ELDER(), list = d.p.meds || [], h = new Date().getHours();
+  const rows = list.map(m => `<p>💊 <b>${esc(m.n)}</b> · ${m.h}:00 ${medDone(d, m) ? '✅ taken' : (h >= m.h ? '⏰ due ' : '') + `<button class="link" data-act="medtaken" data-v="${m.id}">Mark taken</button>`} <button class="link" data-act="delmed" data-v="${m.id}">✕</button></p>`).join('') || '<p class="muted">No medicines added yet.</p>';
+  const hrs = Array.from({length: 17}, (_, i) => i + 6).map(x => `<option value="${x}">${x}:00</option>`).join('');
+  return `<h3>💊 My medicines</h3><div class="card">${rows}<div class="f"><label>Medicine name</label><input id="md-n" placeholder="e.g. Metformin" autocomplete="off"></div><div class="f"><label>Time to take</label><select id="md-h">${hrs}</select></div><button class="btn" data-act="addmed">Add medicine</button></div>`;
+}
+function famMedsHtml(){
+  const d = S.elder, list = (d && d.p.meds) || []; if(!list.length) return '';
+  return `<h3>💊 Medicines today: ${list.filter(m => medDone(d, m)).length} of ${list.length} taken</h3><div class="card">${list.map(m => `<p>${medDone(d, m) ? '✅' : '⬜'} <b>${esc(m.n)}</b> <small>${m.h}:00</small></p>`).join('')}</div>`;
+}
+
+/* ===== rating for any food the user writes ===== */
+const KW = {
+  fry: 'fried,fry,chips,fries,pakora,samosa,puri,poori,bhatura,nuggets,crispy,tikki,cutlet,kachori,spring roll,popcorn',
+  treat: 'cake,sweet,candy,chocolate,ice cream,icecream,cola,coke,pepsi,soda,biscuit,cookie,jalebi,laddu,ladoo,halwa,gulab,barfi,pastry,donut,pizza,burger,maggi,sugar,jam,cream,namkeen,mixture',
+  veg: 'salad,vegetable,veggie,spinach,palak,carrot,beans,cabbage,gourd,brinjal,eggplant,okra,bhindi,drumstick,cucumber,tomato,greens,keerai,soup,broccoli,capsicum,peas,beetroot,pumpkin,cauliflower,gobi,methi,onion,mushroom',
+  fruit: 'fruit,melon,grape,berry,berries,pineapple,pomegranate,pear,plum,kiwi,orange,apple,banana,mango,papaya,guava,sapota,chikoo,jackfruit,dates,fig,cherry,peach,lychee',
+  protein: 'dal,dhal,lentil,egg,omelette,fish,chicken,mutton,paneer,tofu,sprout,soya,chana,chole,rajma,nuts,almond,peanut,prawn,shrimp,meat,hummus,beef,pork',
+  dairy: 'milk,curd,yogurt,yoghurt,lassi,cheese,paneer,buttermilk,raita',
+  grain: 'rice,roti,chapati,chapathi,bread,wheat,oats,millet,noodles,pasta,paratha,naan,poha,toast,cereal,cornflakes,bun,dosa,idli,upma'
+};
+const KW_RE = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new RegExp('(^|[^a-z])(' + v.split(',').join('|') + ')(s|es)?(?=$|[^a-z])')]));
+function analyze(text, extra){
+  const ids = detect(text), t = ' ' + String(text || '').toLowerCase() + ' ', tags = new Set([...derivedTags(ids), ...(extra || [])]);
+  let fry = ids.some(id => FOOD[id].fry);
+  Object.entries(KW_RE).forEach(([k, re]) => { if(re.test(t)){ if(k === 'fry'){ fry = true; tags.add('treat'); } else tags.add(k); } });
+  return {ids, tags: [...tags], fry};
+}
+function rateMeal(text, extra){
+  const a = analyze(text, extra); if(!a.tags.length) return null;
+  const good = ['protein', 'veg', 'fruit', 'dairy', 'water'].filter(k => a.tags.includes(k)).length;
+  const sc = Math.max(1, Math.min(5, 2 + Math.min(good, 3) - (a.fry ? 1 : 0) - (a.tags.includes('treat') && good < 2 ? 1 : 0)));
+  const need = ['veg', 'protein', 'fruit', 'dairy'].find(k => !a.tags.includes(k));
+  return {sc, lab: ['', 'Treat meal, enjoy sometimes', 'Needs more variety', 'Okay', 'Good balance', 'Great balance'][sc], tip: sc < 5 && need ? 'try adding ' + {veg: 'veggies', protein: 'protein', fruit: 'a fruit', dairy: 'curd or milk'}[need] : ''};
+}
+const ratingHtml = (text, extra) => { const r = rateMeal(text, extra); return r ? `<span class="rate">${'★'.repeat(r.sc)}${'☆'.repeat(5 - r.sc)} ${r.lab}${r.tip ? ' · ' + r.tip : ''}</span>` : ''; };
+
+/* ===== communication support (separate from seniors) ===== */
+const ABOARD = [['yes','✅','Yes'],['no','❌','No'],['thanks','🙏','Thank you'],['help','🆘','I need help'],['water','💧','I need water'],['food','🍽️','I am hungry'],['toilet','🚻','I need the toilet'],['pain','🤕','I am in pain'],['tired','😴','I am tired'],['call','📞','Please call me'],['med','💊','I need my medicine'],['out','🚪','I want to go outside']];
+function accessHtml(){
+  const d = S.elder || EMPTY_ELDER(), ph = d.p.phrases || [];
+  const btn = (k, em, tx) => `<button class="bb ${k === 'help' ? 'sos' : ''}" data-act="say" data-v="${k}"><span>${em}</span>${tx}</button>`;
+  return `<div class="card parent" style="margin:14px 0"><h2>👋 Hello</h2>
+    <button class="btn" data-act="imok">✅ I'm OK today</button>
+    <div class="row2"><button class="link" data-act="bigtext">🔠 Bigger text</button><button class="link" data-act="cap">👂 ${S.capRec ? 'Stop captions' : 'Show what people say'}</button></div>
+    ${S.capRec ? '<div id="cap" class="cap">Listening…</div>' : ''}</div>
+  <h3>Tap to speak and tell your family</h3>
+  <div class="board">${ABOARD.map(b => btn(b[0], b[1], b[2])).join('')}${ph.map((x, i) => `<button class="bb" data-act="say" data-v="p${i}"><span>💬</span>${esc(x)}</button>`).join('')}</div>
+  <div class="f"><label>Type something to say aloud and send</label><input id="say-t" placeholder="Type here" autocomplete="off"></div>
+  <button class="btn" data-act="saytext">🔊 Say it</button>
+  <div class="f" style="margin-top:14px"><label>Save your own phrase as a button</label><input id="ph-n" maxlength="40" placeholder="e.g. My tablets are in the blue box" autocomplete="off"></div>
+  <button class="btn ghost" data-act="addph">Add phrase</button>
+  <p class="disc">Emergency? Call 112.</p>`;
+}
+function familyAccessHtml(kid){
+  const d = S.elder || EMPTY_ELDER(), p = d.p || {};
+  const lastOk = [...d.ok, ...d.msgs.map(m => m.t)].sort().pop();
+  const msgs = d.msgs.slice(-8).reverse().map(m => `<p>${['help', 'sick', 'pain'].includes(m.k) ? '🆘' : '💬'} <b>${esc(m.txt)}</b> <small>${when(m.t)}</small></p>`).join('') || '<p class="muted">No messages yet.</p>';
+  const how = {speak: 'taps and spoken phrases', hear: 'captions and text', both: 'taps, text and captions', other: 'taps and text'}[p.comm] || 'taps and text';
+  return `<div class="card parent"><h2>${esc(kid.displayName)}</h2><p class="muted">Communicates with ${how}</p><p>Last check-in: <b>${lastOk ? when(lastOk) : 'none yet'}</b></p></div><h3>Messages</h3><div class="card">${msgs}</div>`;
+}
+
+/* ===== patients, doctors and paid weekly reports ===== */
+const PAY_UPI = '9445311068@fam', PRICE = 25;   /* the QR below is the FamX / FamPay QR; PAY_UPI powers the "Pay now" link and the copyable ID */
+const PAY_QR = 'data:image/png;base64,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';
+const hasHealth = r => ['elder', 'access', 'patient'].includes(r);
+const reloadFor = r => r === 'doctor' ? loadDoctor() : r === 'parent' ? loadParent() : loadChild();
+const curPid = () => S.view === 'parent' ? UID[S.active] : S.user.id;
+async function loadDocs(){ const r = await SB.from('profiles').select('id,display_name,hospital').eq('role', 'doctor'); if(r.error) throw r.error; return r.data || []; }
+async function loadReps(pid){ const r = await SB.from('reports').select('id,code,week_start,week_end,status,pay_ref,created_at,payload').eq('patient_id', pid).order('created_at', {ascending: false}).limit(8); if(r.error) throw r.error; return r.data || []; }
+async function loadDoctor(){
+  const me = await loadMe(); if(!me) throw new Error('Please log in again.');
+  S.user = me;
+  const r = await SB.from('reports').select('id,patient_id,code,week_start,week_end,status,created_at,payload').eq('doctor_id', me.id).order('created_at', {ascending: false}).limit(100);
+  if(r.error) throw r.error; S.reps = r.data || [];
+  /* patients who connected to this doctor (needs doctor-setup.sql once in Supabase) */
+  { const rs = await SB.rpc('doctor_report_status'); S.rst = rs.error ? [] : (rs.data || []); }
+  S.pats = []; S.patsErr = false; S.patsMsg = '';
+  let pr = await SB.rpc('my_patients'), rows = [];
+  if(pr.error){
+    S.patsMsg = pr.error.message || '';
+    const f = await SB.from('profiles').select('id,username,display_name').eq('doctor_id', me.id).eq('role', 'patient');
+    if(!f.error) rows = f.data || [];
+    if(!rows.length) S.patsErr = true;
+  } else rows = pr.data || [];
+  /* also list any patient who has sent this doctor a report, so nobody is hidden */
+  (S.reps || []).forEach(r => { const pl = r.payload || {}, un = pl.username || pl.phone; if(un && !rows.some(x => x.username === un)) rows.push({id: 'r' + r.id, username: un, display_name: pl.name || un, phone: pl.phone && /^\d{10}$/.test(pl.phone) ? pl.phone : ''}); });
+  S.pats = rows.map(x => Object.assign({phone: ''}, x)).sort((a, b) => a.username.localeCompare(b.username));
+  const seenKey = 'ft:pts:' + me.id; let seen = [];
+  try{ seen = JSON.parse(localStorage.getItem(seenKey) || 'null'); }catch(e){}
+  const first = seen === null; seen = seen || [];
+  S.newPats = S.pats.filter(x => !seen.includes(x.id));
+  if(!first || S.newPats.length) S.newPats.filter(x => !S.pushed || !S.pushed.includes(x.id)).forEach(x => { S.pushed = (S.pushed || []).concat(x.id); try{ if('Notification' in window && Notification.permission === 'granted') pushNote(`${x.display_name} (${x.username}) connected to you as a patient.`); }catch(e){} });
+}
+function reportCardHtml(p){
+  const reps = S.reps || [];
+  const row = r => r.status === 'paid'
+    ? `<p>✅ <b>${esc(r.code)}</b> · ${r.week_start} to ${r.week_end} <button class="link" data-act="openrep" data-v="${r.id}">View / Print</button></p>`
+    : `<div class="advice" style="margin:8px 0"><b>Code ${esc(r.code)}</b> · ${r.week_start} to ${r.week_end}<br><div class="payqr"><img src="${PAY_QR}" alt="Payment QR code" width="170" height="170"><div>Scan this QR with any UPI app and pay <b>₹${PRICE}</b>. Write <b>${esc(r.code)}</b> in the note.<br><small>UPI ID: <b>${PAY_UPI}</b></small><br><a class="link" href="upi://pay?pa=${encodeURIComponent(PAY_UPI)}&pn=Family%20Table&am=${PRICE}&cu=INR&tn=${esc(r.code)}">Pay now (on this phone)</a></div></div>
+      ${r.pay_ref ? `Reference sent: <b>${esc(r.pay_ref)}</b>. Waiting for confirmation.` : `<div class="f"><input id="pr-${r.id}" placeholder="UPI reference number" autocomplete="off"></div><div class="f"><input id="pn-${r.id}" type="tel" inputmode="numeric" maxlength="10" placeholder="Phone number you paid from (10 digits)" autocomplete="off"></div><button class="btn" data-act="paysubmit" data-v="${r.id}">I have paid</button>`}</div>`;
+  return `<h3>📄 Doctor report</h3><div class="card">${reps.length ? reps.map(row).join('') : '<p class="muted">Print the last 7 days for your doctor.</p>'}<button class="btn ghost" data-act="mkreport">Create this week's report (₹${PRICE})</button></div>`;
+}
+function patientHtml(){
+  const d = S.elder || EMPTY_ELDER(), u = S.user, docs = S.docs || [], doc = docs.find(x => x.id === u.doctorId), groups = {};
+  docs.forEach(x => (groups[x.hospital || 'Other'] = groups[x.hospital || 'Other'] || []).push(x));
+  const opts = Object.entries(groups).map(([h, a]) => `<optgroup label="${esc(h)}">${a.map(x => `<option value="${x.id}" ${x.id === u.doctorId ? 'selected' : ''}>Dr. ${esc(x.display_name)}</option>`).join('')}</optgroup>`).join('');
+  const bp = d.bp[d.bp.length - 1], sg = d.sugar[d.sugar.length - 1];
+  return `${symMsgHtml()}<div class="card parent" style="margin:14px 0"><h3 style="margin-top:0">🏥 My doctor</h3>
+    ${doc ? `<p><b>Dr. ${esc(doc.display_name)}</b><br><small>${esc(doc.hospital)}</small></p>` : '<p class="muted">Choose your hospital and doctor.</p>'}
+    ${opts ? `<div class="f"><select id="doc-sel"><option value="">Select hospital and doctor</option>${opts}</select></div><button class="btn" data-act="choosedoc">${doc ? 'Change doctor' : 'Connect'}</button>` : '<p class="muted">No hospitals registered yet.</p>'}</div>
+  <div class="card parent" style="margin:14px 0"><button class="btn" data-act="imok">✅ I'm OK today</button></div>
+  <h3>🩺 Today's readings</h3><div class="card">
+    <div class="f"><label>Blood pressure (top / bottom)</label><div class="row2" style="margin:0"><input id="bp-s" type="number" inputmode="numeric" placeholder="120" style="flex:1"><input id="bp-d" type="number" inputmode="numeric" placeholder="80" style="flex:1"></div></div>
+    <button class="btn" data-act="savebp">Save blood pressure</button>${bp ? `<p class="muted">Last: <b>${bp.s}/${bp.d}</b> (${when(bp.t)})</p>` : ''}
+    <div class="f" style="margin-top:14px"><label>Sugar (mg/dL)</label><input id="sg-v" type="number" inputmode="numeric"></div>
+    <button class="btn" data-act="sugar">Save sugar</button>${sg ? `<p class="muted">Last: <b>${sg.v}</b> mg/dL (${when(sg.t)})</p><p class="advice">${sugarAdvice(sg.v)}</p>` : ''}
+    <div class="f" style="margin-top:14px"><label>Breathing problem now?</label><select id="br-s"><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="severe">Severe</option></select></div>
+    <button class="btn" data-act="savebr">Log breathing problem</button>
+    <div class="f" style="margin-top:14px"><label>Other symptoms or notes</label><input id="pn-t" maxlength="200" placeholder="e.g. headache, swelling, pain" autocomplete="off"></div>
+    <button class="btn ghost" data-act="savenote">Save note</button></div>
+  ${medsHtml()}${reportCardHtml(u)}<p class="disc">Emergency? Call 112.</p>`;
+}
+function familyPatientHtml(kid){
+  const d = S.elder || EMPTY_ELDER(), p = d.p || {};
+  const L = (a, f) => a.slice(-3).reverse().map(f).join('') || '<p class="muted">None yet.</p>';
+  return `<div class="card parent"><h2>${esc(kid.displayName)}</h2><p class="muted">Username ${esc(kid.username)}${p.age ? ' · Age ' + esc(p.age) : ''}${p.cond ? ' · ' + esc(p.cond) : ''}</p></div>
+  <h3>Recent readings</h3><div class="card"><b>Blood pressure</b>${L(d.bp, x => `<p>${x.s}/${x.d} <small>${when(x.t)}</small></p>`)}<b>Sugar</b>${L(d.sugar, x => `<p>${x.v} mg/dL <small>${when(x.t)}</small></p>`)}<b>Breathing problems</b>${L(d.br, x => `<p>${esc(x.sev)} <small>${when(x.t)}</small></p>`)}</div>${famMedsHtml()}${reportCardHtml(kid)}`;
+}
+function buildPayload(p, dd){
+  const d = S.elder || EMPTY_ELDER(), days = [];
+  for(let i = 6; i >= 0; i--){
+    const ds = new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA'), same = t => new Date(t).toLocaleDateString('en-CA') === ds, meals = {};
+    SLOTS.forEach(m => { const e = S.meals.find(x => x.date === ds && x.meal === m); meals[m] = e ? e.desc : ''; });
+    days.push({date: ds, meals, bp: d.bp.filter(x => same(x.t)), sugar: d.sugar.filter(x => same(x.t)), br: d.br.filter(x => same(x.t)), notes: d.notes.filter(x => same(x.t)),
+      ev: d.msgs.filter(m => same(m.t) && ['help', 'sick', 'pain'].includes(m.k)).map(m => ({t: m.t, txt: m.txt})), taken: (d.taken || []).filter(x => x.d === ds).length});
+  }
+  return {name: p.displayName, username: p.username, age: d.p.age || '', cond: d.p.cond || '', hospital: dd.hospital, doctor: dd.display_name, from: days[0].date, to: days[6].date, meds: (d.p.meds || []).map(m => m.n + ' ' + m.h + ':00'), days, made: new Date().toISOString()};
+}
+function reportDoc(p, code){
+  const T = iso => new Date(iso).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  const D = ds => new Date(ds + 'T00:00:00').toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'});
+  const all = k => p.days.flatMap(x => x[k].map(e => Object.assign({date: x.date}, e)));
+  const bp = all('bp'), sg = all('sugar'), br = all('br'), ev = all('ev');
+  const avg = a => a.length ? Math.round(a.reduce((t, x) => t + x, 0) / a.length) : '–';
+  const cell = (a, f) => a.length ? a.map(f).join('<br>') : '–';
+  const hi = bp.slice().sort((a, b) => b.s - a.s)[0];
+  const rows = p.days.map(x => `<tr><td><b>${D(x.date)}</b></td><td>${SLOTS.map(m => `<b>${lbl(m)}:</b> ${x.meals[m] ? esc(x.meals[m]) : '–'}`).join('<br>')}${x.meals.Snacks ? `<br><b>Snacks:</b> ${esc(x.meals.Snacks)}` : ''}</td>
+    <td>${cell(x.bp, e => `${e.s}/${e.d} <small>${T(e.t)}</small>`)}</td><td>${cell(x.sugar, e => `${e.v} <small>${T(e.t)}</small>`)}</td>
+    <td>${cell(x.br, e => `${esc(e.sev)} <small>${T(e.t)}</small>`)}</td>
+    <td>${[...x.notes.map(e => `${esc(e.txt)} <small>${T(e.t)}</small>`), ...x.ev.map(e => `⚠ ${esc(e.txt)} <small>${T(e.t)}</small>`)].join('<br>') || '–'}</td><td>${x.taken}</td></tr>`).join('');
+  return `<div class="rdoc"><h1>Weekly Patient Health Report</h1><div>${esc(p.hospital)} · Dr. ${esc(p.doctor)}</div>
+  <div class="meta"><div><b>Patient:</b> ${esc(p.name)}</div><div><b>Username:</b> ${esc(p.username || p.phone || '–')}</div><div><b>Age:</b> ${esc(p.age || '–')}</div><div><b>Condition:</b> ${esc(p.cond || '–')}</div>
+  <div><b>Period:</b> ${D(p.from)} to ${D(p.to)}</div><div><b>Report code:</b> ${esc(code)}</div><div style="grid-column:1/-1"><b>Medicines listed:</b> ${p.meds.length ? esc(p.meds.join('; ')) : '–'}</div></div>
+  <div class="sum"><b>Summary</b><br>Blood pressure: average ${avg(bp.map(e => e.s))}/${avg(bp.map(e => e.d))} from ${bp.length} readings${hi ? `; highest ${hi.s}/${hi.d} on ${D(hi.date)}` : ''}<br>
+  Sugar: average ${avg(sg.map(e => e.v))} mg/dL from ${sg.length} readings; highest ${sg.length ? Math.max(...sg.map(e => e.v)) : '–'}, lowest ${sg.length ? Math.min(...sg.map(e => e.v)) : '–'}; above 180: ${sg.filter(e => e.v > 180).length}, below 70: ${sg.filter(e => e.v < 70).length}<br>
+  Breathing problems: ${br.length} (severe: ${br.filter(e => e.sev === 'severe').length}, moderate: ${br.filter(e => e.sev === 'moderate').length})<br>
+  Days with food recorded: ${p.days.filter(x => SLOTS.some(m => x.meals[m])).length} of 7 · Help or unwell alerts: ${ev.length}</div>
+  <table><tr><th>Date</th><th>Food (B, L, D, S)</th><th>Blood pressure</th><th>Sugar mg/dL</th><th>Breathing problem</th><th>Symptoms and alerts</th><th>Medicines taken</th></tr>${rows}</table>
+  <div class="sign"><div>Doctor's remarks</div><div>Doctor's signature and date</div></div>
+  <p style="font-size:11px;color:#555;margin-top:12px">Recorded by the patient or family using Family Table on ${new Date(p.made).toLocaleDateString()}. Patient-reported information, not a clinical record or diagnosis.</p></div>`;
+}
+function vRep(){ return `<div class="noprint" style="display:flex;gap:10px;margin:10px 0"><button class="btn ghost" data-act="closerep" style="flex:1">← Back</button><button class="btn" data-act="printrep" style="flex:1">🖨️ Print / Save PDF</button></div>${reportDoc(S.rep.payload, S.rep.code)}`; }
+/* ===== paid weekly food health report for children and parents (Rs 25) ===== */
+const PAID_ROLES = ['child', 'elder'];
+const foodChild = () => S.view === 'parent' ? S.active : (S.user && PAID_ROLES.includes(S.user.role) ? S.user.username : null);
+async function loadFood(){
+  S.fr = []; S.frErr = '';
+  const c = foodChild(), kid = c && (S.view === 'parent' ? S.kids.find(k => k.username === c) : S.user);
+  if(!kid || !PAID_ROLES.includes(kid.role) || !UID[c]) return;
+  const r = await SB.from('food_reports').select('id,code,week_start,week_end,status,pay_ref,created_at').eq('child_id', UID[c]).order('created_at', {ascending: false}).limit(5);
+  if(r.error) S.frErr = r.error.message || 'error'; else S.fr = r.data || [];
+}
+const frRecent = r => Date.now() - new Date(r.created_at) < 8 * 864e5;
+const foodUnlocked = () => (S.fr || []).some(r => r.status === 'paid' && frRecent(r));
+function payBoxHtml(code){
+  return `<div class="payqr"><img src="${PAY_QR}" alt="Payment QR code" width="170" height="170"><div>Scan this QR with any UPI app and pay <b>₹${PRICE}</b>. Write <b>${esc(code)}</b> in the note.<br><small>UPI ID: <b>${PAY_UPI}</b></small><br><a class="link" href="upi://pay?pa=${encodeURIComponent(PAY_UPI)}&pn=Family%20Table&am=${PRICE}&cu=INR&tn=${esc(code)}">Pay now (on this phone)</a></div></div>`;
+}
+function foodGateHtml(name, role){
+  const pend = (S.fr || []).find(r => r.status !== 'paid' && frRecent(r));
+  let inner;
+  if(S.frErr) inner = `<p class="muted">The payment feature is not set up yet. The site owner must run doctor-setup.sql in Supabase.<br><small>${esc(S.frErr)}</small></p>`;
+  else if(!pend) inner = `<p class="muted">See ${esc(name)}'s weekly food health summary, the daily health report with nutrition, advice and print or share. Unlock it for 7 days.</p><button class="btn" data-act="mkfood">Unlock for ₹${PRICE}</button>`;
+  else inner = `<p><b>Code ${esc(pend.code)}</b> · ${pend.week_start} to ${pend.week_end}</p>${payBoxHtml(pend.code)}`
+    + (pend.pay_ref ? `<p class="advice">Reference sent: <b>${esc(pend.pay_ref)}</b>. Waiting for confirmation. This unlocks soon after the payment is checked.</p>`
+      : `<div class="f"><input id="fr-ref-${pend.id}" placeholder="UPI reference number" autocomplete="off"></div><div class="f"><input id="fr-ph-${pend.id}" type="tel" inputmode="numeric" maxlength="10" placeholder="Phone number you paid from (10 digits)" autocomplete="off"></div><button class="btn" data-act="foodpay" data-v="${pend.id}">I have paid</button>`);
+  return `<div class="card" style="margin:16px 0"><h3 style="margin-top:0">🔒 Weekly ${role === 'elder' ? 'health' : 'food health'} report</h3>${inner}</div>`;
+}
+const foodBlock = (kid, name) => foodUnlocked() ? weeklyHtml(kid) + vReport(kid) : foodGateHtml(name, kid.role);
+
+function patRows(q){
+  q = (q || '').trim().toLowerCase();
+  const pats = (S.pats || []).filter(x => !q || x.username.toLowerCase().includes(q) || (x.phone || '').includes(q) || (x.display_name || '').toLowerCase().includes(q));
+  if(!(S.pats || []).length) return S.patsErr ? `<div class="empty">Could not load your connected patients. The site owner must run doctor-setup.sql once in Supabase.<br><small>${esc(S.patsMsg)}</small></div>` : '<div class="empty">No patients connected yet. When a patient picks you as their doctor, they appear here.</div>';
+  if(!pats.length) return '<div class="empty">No patient matches that number or username.</div>';
+  return pats.map(x => {
+    const all = {};
+    (S.rst || []).filter(r => r.patient_id === x.id).forEach(r => all[r.code] = r);
+    (S.reps || []).filter(r => r.patient_id === x.id || (r.payload && (r.payload.username || r.payload.phone) === x.username)).forEach(r => all[r.code] = Object.assign({}, all[r.code], r));
+    const rs = Object.values(all).sort((m, n) => String(n.created_at).localeCompare(String(m.created_at))), last = rs[0];
+    const fresh = last && (Date.now() - new Date(last.created_at)) < 7 * 864e5 + 864e5;
+    let st;
+    if(!last) st = '<div class="rstat none">📄 No weekly report generated yet</div>';
+    else {
+      const dt = new Date(last.created_at).toLocaleDateString([], {day: 'numeric', month: 'short'}), when = `${last.week_start} to ${last.week_end} · made ${dt}`;
+      st = last.status === 'paid'
+        ? `<div class="rstat paid">✅ Weekly report generated and paid<br><small>${when}</small></div>${last.payload ? `<button class="btn" data-act="openrep" data-v="${last.id}" style="margin-top:8px">Open report</button>` : ''}`
+        : `<div class="rstat wait">⏳ Weekly report generated · waiting for payment<br><small>${when}</small></div>`;
+      if(!fresh) st = `<div class="rstat none">No report this week. Last one:</div>` + st;
+    }
+    return `<div class="card" style="margin:10px 0"><b>${esc(x.display_name)}</b>${(S.newPats || []).some(n => n.id === x.id) ? '<span class="badge">NEW</span>' : ''}<br><small>Mobile: ${esc(x.phone || 'not given')} · Username: ${esc(x.username)}</small>${st}</div>`;
+  }).join('');
+}
+function vDoctor(){
+  const list = (S.reps || []).map(r => `<div class="card" style="margin:10px 0"><b>${esc(r.payload.name)}</b> <small>${esc(r.payload.username || r.payload.phone || '')}${r.payload.age ? ' · ' + esc(r.payload.age) + ' yrs' : ''}</small><br><small>${r.week_start} to ${r.week_end} · code ${esc(r.code)}</small>${r.status === 'paid' ? `<button class="btn" data-act="openrep" data-v="${r.id}" style="margin-top:8px">Open report</button>` : '<div class="muted" style="margin-top:8px">⏳ Report created. Waiting for the patient\'s payment, then you can open it.</div>'}</div>`).join('');
+  return topbar('child') + `<h3>👨‍⚕️ Dr. ${esc(S.user.displayName)}${S.user.hospital ? ' · ' + esc(S.user.hospital) : ''}</h3>${(S.newPats || []).length ? `<div class="newpt"><b>🔔 New patient${S.newPats.length > 1 ? 's' : ''} connected</b>${S.newPats.map(x => `<p>${esc(x.display_name)} · <b>${esc(x.username)}</b></p>`).join('')}<button class="link" data-act="seenpats">Got it</button></div>` : ''}<h3 style="margin-top:4px">My patients (${(S.pats || []).length})</h3><input class="dsearch" id="dq" placeholder="Search patient by mobile number (or name)" autocomplete="off" autocapitalize="none" value="${esc(S.dq || '')}"><div id="patlist">${patRows(S.dq)}</div><h3 style="margin-top:14px">Patient reports</h3>${list || '<div class="empty">No reports yet. A report appears here after your patient has paid and unlocked it.</div>'}`;
+}
+
+function elderHtml(){
+  const d = S.elder || EMPTY_ELDER(), p = d.p || {}, last = d.sugar[d.sugar.length - 1];
+  const board = BOARD.filter(b => b[0] !== 'sweet' || p.diabetic).map(b => `<button class="bb ${b[0] === 'help' ? 'sos' : ''}" data-act="say" data-v="${b[0]}"><span>${b[1]}</span>${b[2]}</button>`).join('');
+  const sugar = p.diabetic ? `<h3>🩸 Sugar level${p.usual ? ' <small>(your usual: ' + esc(p.usual) + ' mg/dL)</small>' : ''}</h3>
+    <div class="card"><div class="f"><label>Today's reading (mg/dL)</label><input id="sg-v" type="number" inputmode="numeric" min="20" max="600"></div>
+    <button class="btn" data-act="sugar">Save reading</button>
+    ${last ? `<p class="muted">Last: <b>${last.v}</b> mg/dL, ${sugarStatus(last.v)[1]} (${when(last.t)})</p><p class="advice">${sugarAdvice(last.v)}</p>` : ''}
+    <p class="disc">Not medical advice.</p></div>${insightsHtml()}` : '';
+  return `<div class="card parent" style="margin:14px 0"><h2>👋 How are you today?</h2>
+    <button class="btn" data-act="imok">✅ I'm OK today</button>
+    <div class="row2"><button class="link" data-act="bigtext">🔠 Bigger text</button></div></div>
+  ${symMsgHtml()}<h3>Tap to tell your family</h3><div class="board">${board}</div>${symptomHtml()}${medsHtml()}
+  <p class="disc">Emergency? Call 112.</p>${sugar}`;
+}
+function familyElderHtml(kid){
+  const d = S.elder || EMPTY_ELDER(), p = d.p || {};
+  const lastOk = [...d.ok, ...d.msgs.map(m => m.t)].sort().pop();
+  const msgs = d.msgs.slice(-5).reverse().map(m => `<p>${['help', 'sick', 'pain'].includes(m.k) ? '🆘' : '💬'} <b>${esc(m.txt)}</b> <small>${when(m.t)}</small></p>`).join('') || '<p class="muted">No messages yet.</p>';
+  const sg = d.sugar.slice(-5).reverse().map(x => `<p>🩸 <b>${x.v}</b> mg/dL · ${sugarStatus(x.v)[1]} <small>${when(x.t)}</small></p>`).join('');
+  return `<div class="card parent"><h2>${esc(kid.displayName)}</h2><p class="muted">Age ${esc(p.age || '?')}${p.diabetic ? ' · Diabetic' + (p.usual ? ' (usual ' + esc(p.usual) + ' mg/dL)' : '') : ''}${p.comm && p.comm !== 'none' ? ' · Communicates with taps and captions' : ''}</p>
+    <p>Last check-in: <b>${lastOk ? when(lastOk) : 'none yet'}</b></p></div>
+  ${famMedsHtml()}<h3>Messages</h3><div class="card">${msgs}</div>${d.p.diabetic ? insightsHtml() : ''}<button class="btn" data-act="copysum" style="margin-top:12px">📋 Copy summary for doctor</button>${sg ? `<h3>Sugar readings</h3><div class="card">${sg}</div><p class="disc">General information, not medical advice.</p>` : ''}`;
+}
+function elderAlerts(kid, out){
+  const d = S.elder; if(!d) return;
+  const n = kid.displayName, now = Date.now(), day = 864e5;
+  d.msgs.filter(m => ['help', 'sick', 'pain'].includes(m.k) && now - new Date(m.t) < day).slice(-2).forEach(m => out.push({k: 'm' + m.id, t: `🆘 ${n}: "${m.txt}" (${when(m.t)})`}));
+  const bp = (d.bp || [])[(d.bp || []).length - 1];
+  if(bp && now - new Date(bp.t) < day && (bp.s >= 180 || bp.d >= 120)) out.push({k: 'bp' + bp.t, t: `🩺 ${n}'s blood pressure ${bp.s}/${bp.d} is very high. Please check in.`});
+  (d.br || []).filter(x => x.sev !== 'mild' && now - new Date(x.t) < day).slice(-1).forEach(x => out.push({k: 'br' + x.t, t: `😮‍💨 ${n} logged a ${x.sev} breathing problem (${when(x.t)}).`}));
+  const sg = d.sugar[d.sugar.length - 1];
+  if(sg && now - new Date(sg.t) < day && sugarStatus(sg.v)[0] !== 'ok') out.push({k: 's' + sg.t, t: `🩸 ${n}'s sugar reading of ${sg.v} mg/dL is ${sugarStatus(sg.v)[1].toLowerCase()}. ${sg.v < 54 ? 'This is urgent: please call now.' : 'Please check in.'}`});
+  (d.p.meds || []).forEach(m => { if(new Date().getHours() >= m.h + 1 && !(d.taken || []).some(x => x.id === m.id && x.d === today())) out.push({k: 'md' + m.id + today(), t: `💊 ${n} hasn't marked ${m.n} (due ${m.h}:00) as taken.`}); });
+  const last = [...d.ok, ...d.msgs.map(m => m.t)].sort().pop();
+  if(new Date().getHours() >= 10 && !(last && new Date(last).toDateString() === new Date().toDateString())) out.push({k: 'ci' + today(), t: `${n} hasn't checked in today yet.`});
+}
+
+/* ===== weekly report ===== */
+function weekLines(kid){
+  const who = kid || S.user, role = who.role, d = S.elder, L = [], wk = 7 * 864e5, inWk = t => Date.now() - new Date(t) < wk;
+  const fmt = n => new Date(Date.now() - n * 864e5).toLocaleDateString([], {day: 'numeric', month: 'short'});
+  const meals = S.meals.filter(e => { const x = dayDiff(e.date); return x >= 0 && x <= 6; });
+  let tip = '';
+  if(meals.length){
+    const days = new Set(meals.map(e => e.date)).size, rated = meals.map(e => rateMeal(e.desc, e.tags)).filter(Boolean);
+    const avg = rated.length ? rated.reduce((t, r) => t + r.sc, 0) / rated.length : 0;
+    const grp = {veg: 0, protein: 0, fruit: 0, dairy: 0}, byDay = {};
+    meals.forEach(e => { (byDay[e.date] = byDay[e.date] || new Set()); analyze(e.desc, e.tags).tags.forEach(k => byDay[e.date].add(k)); });
+    Object.values(byDay).forEach(set => Object.keys(grp).forEach(k => { if(set.has(k)) grp[k]++; }));
+    const treats = meals.filter(e => analyze(e.desc, e.tags).tags.includes('treat')).length;
+    L.push(['🍽️', 'Meals logged', meals.filter(e => MEALS.includes(e.meal)).length + ' of 21 main meals, ' + meals.filter(e => e.meal === 'MorningSnack' || e.meal === 'EveningSnack' || e.meal === 'Snacks').length + ' snacks']);
+    if(avg) L.push(['⭐', 'Food balance', '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg)) + ' ' + avg.toFixed(1) + ' / 5']);
+    L.push(['🥗', 'Days with', 'veggies ' + grp.veg + ' · protein ' + grp.protein + ' · fruit ' + grp.fruit + ' · dairy ' + grp.dairy]);
+    L.push(['🍰', 'Treat meals', String(treats)]);
+    const low = Object.keys(grp).sort((a, b) => grp[a] - grp[b])[0];
+    if(days >= 3 && grp[low] <= 3) tip = 'Try more ' + {veg: 'veggies', protein: 'protein', fruit: 'fruit', dairy: 'milk or curd'}[low] + ' next week.';
+  }
+  if(d && (role === 'elder' || role === 'access')){
+    const ci = new Set([...d.ok, ...d.msgs.map(m => m.t)].filter(inWk).map(t => new Date(t).toDateString())).size;
+    L.push(['✅', 'Check-ins', ci + ' of 7 days']);
+    const help = d.msgs.filter(m => inWk(m.t) && ['help', 'sick', 'pain'].includes(m.k)).length;
+    L.push(['🆘', role === 'elder' ? 'Help or unwell taps' : 'Help taps', String(help)]);
+    if(role === 'access') L.push(['💬', 'Messages sent', String(d.msgs.filter(m => inWk(m.t)).length)]);
+  }
+  if(d && role === 'elder'){
+    const sg = d.sugar.filter(x => inWk(x.t));
+    if(sg.length){ const a = Math.round(sg.reduce((t, x) => t + x.v, 0) / sg.length); L.push(['🩸', 'Sugar', 'avg ' + a + ' mg/dL · ' + Math.round(100 * sg.filter(x => x.v >= 70 && x.v <= 180).length / sg.length) + '% in range · ' + sg.filter(x => x.v < 70).length + ' low · ' + sg.filter(x => x.v > 180).length + ' high']); }
+    const meds = (d.p.meds || []).length;
+    if(meds){ const tk = (d.taken || []).filter(x => { const y = dayDiff(x.d); return y >= 0 && y <= 6; }).length; L.push(['💊', 'Medicines taken', Math.min(tk, meds * 7) + ' of ' + meds * 7]); }
+  }
+  if(!L.length) return null;
+  return {head: '📅 Weekly report for ' + who.displayName + ' · ' + fmt(6) + ' to ' + fmt(0), rows: L, tip};
+}
+const weekText = w => [w.head, ...w.rows.map(r => r[0] + ' ' + r[1] + ': ' + r[2]), ...(w.tip ? ['💡 ' + w.tip] : []), 'Made with Family Table. Not medical advice.'].join('\n');
+function weeklyHtml(kid){
+  const w = weekLines(kid); if(!w) return '';
+  return `<div class="card wrep" id="weekcard" style="margin:16px 0"><h3 style="margin-top:0">${esc(w.head)}</h3>${w.rows.map(r => `<p><span>${r[0]} ${esc(r[1])}</span><b>${esc(r[2])}</b></p>`).join('')}${w.tip ? `<p class="advice">💡 ${esc(w.tip)}</p>` : ''}<div class="row2 noprint"><button class="btn" data-act="shareweek" style="flex:1">📤 Share</button><button class="btn ghost" data-act="printweek" style="flex:1">🖨️ Print / PDF</button></div></div>`;
+}
+const weekSubject = () => S.view === 'parent' ? S.kids.find(k => k.username === S.active) : null;
+
+function alertsFor(kid, meals){
+  const out = [], n = kid.displayName, h = new Date().getHours(), t = today();
+  if(hasHealth(kid.role)) elderAlerts(kid, out);
+  if(!meals.length){ if(!hasHealth(kid.role)) out.push({k: 'none', t: `${n} hasn't logged any meals yet.`}); return out; }
+  const last = meals.reduce((m, e) => e.date > m ? e.date : m, ''), gap = dayDiff(last);
+  if(gap >= 2) out.push({k: 'gap' + last, t: `No meals logged for ${gap} days. A friendly check-in might help.`});
+  else MEALS.forEach(m => { if(h >= CUT[m] && !meals.some(e => e.date === t && e.meal === m)) out.push({k: t + m, t: `${n} hasn't logged ${m.toLowerCase()} yet today.`}); });
+  return out;
+}
+function alertsHtml(kid){
+  const al = alertsFor(kid, S.meals); if(!al.length) return '';
+  const can = 'Notification' in window && Notification.permission === 'default';
+  return `<div class="alerts"><b>🔔 Heads up</b>${al.map(a => `<p>${esc(a.t)}</p>`).join('')}${can ? '<button class="link" data-act="notif">Turn on phone alerts</button>' : ''}<small>Alerts are gentle reminders and show while the app is open.</small></div>`;
+}
+function pushNote(text){
+  const o = {body: text, icon: ICON192};
+  if(navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification('Family Table', o)).catch(() => {});
+  else { try{ new Notification('Family Table', o); }catch(e){} }
+}
+function notifyAlerts(){
+  try{
+    if(!('Notification' in window) || Notification.permission !== 'granted' || !S.active) return;
+    const kid = S.kids.find(k => k.username === S.active); if(!kid) return;
+    alertsFor(kid, S.meals).forEach(a => {
+      if(a.k === 'none') return;
+      const key = 'ft:n:' + S.user.id + a.k; let seen = false;
+      try{ seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); }catch(e){}
+      if(!seen) pushNote(a.t);
+    });
+  }catch(e){}
+}
+
+const WHY = {veg: 'adds veggies and fibre', protein: 'adds protein', fruit: 'adds fruit and vitamins', dairy: 'adds calcium'};
+function suggestHtml(){
+  const t = today(), recent = S.meals.filter(e => { const d = dayDiff(e.date); return d >= 0 && d <= 2; });
+  if(recent.length < 2) return '';
+  const count = {veg: 0, protein: 0, fruit: 0, dairy: 0};
+  recent.forEach(e => new Set([...(e.tags || []), ...derivedTags(e.foods || [])]).forEach(k => { if(k in count) count[k]++; }));
+  const need = Object.keys(count).sort((a, b) => count[a] - count[b]).filter(k => count[k] <= 1).slice(0, 2);
+  if(!need.length) return `<div class="ideas good"><b>💡 Nice mix!</b><p>You have eaten a good variety lately. Keep it up.</p></div>`;
+  const next = MEALS.find(m => !S.meals.some(e => e.date === t && e.meal === m)), meal = next || 'Breakfast';
+  const eaten = new Set(recent.flatMap(e => e.foods || [])), picks = [];
+  need.forEach(k => {
+    const opts = SUG[meal].map(id => FOOD[id]).filter(f => f && f.tags.includes(k) && !f.fry);
+    const f = opts.find(f => !eaten.has(f.id)) || opts[0];
+    if(f && !picks.some(p => p.f.id === f.id)) picks.push({f, k});
+  });
+  if(!picks.length) return '';
+  const chip = f => next ? `<button class="qchip" data-act="sug" data-v="${meal}|${f.id}">${f.em} ${esc(f.name)}</button>` : `<span class="tg">${f.em} ${esc(f.name)}</span>`;
+  return `<div class="ideas"><b>💡 Ideas for ${next ? meal.toLowerCase() : "tomorrow's breakfast"}</b>${picks.map(p => `<p>${chip(p.f)} ${WHY[p.k]}</p>`).join('')}</div>`;
+}
+
+function topbar(role){
+  return `<div class="top ${role}"><div class="who"><div class="av">${esc(initials(S.user.displayName))}</div>
+  <div><b>${esc(S.user.displayName)}</b><small>${S.user.role === 'doctor' ? 'Doctor' : S.user.role === 'patient' ? 'Patient' : S.user.role === 'elder' ? 'Staying in touch' : S.user.role === 'access' ? 'Communication support' : role === 'child' ? 'Logging meals' : 'Checking in'}</small></div></div>
+  <div class="row">${isStandalone() ? '' : '<button class="ib" data-act="install" title="Install app">📲</button>'}<button class="ib" data-act="guide" title="Food guide">📖</button><button class="ib" data-act="refresh" title="Refresh">⟳</button><button class="ib out" data-act="logout" title="Log out" aria-label="Log out">🚪 Log out</button></div></div>` + helpHtml();
+}
+
+function vLanding(){
+  return `<div class="brandbar"><div class="brand">🍽️ Family Table</div><button class="loginbtn" data-act="loginhome">🔑 Log in</button></div>
+  <div class="plate"><span>🥞</span><span>🥗</span><span>🍝</span></div>
+  <h1 class="hero">What's on your <span class="hl">plate</span> today?</h1>
+  <p class="sub">Share meals and health updates with the people who care about you. Built for students, for seniors, and for anyone who finds speaking or hearing difficult. Only the family you link can see your information.</p>
+  <div class="roles">
+    <button class="role child" data-act="role" data-v="child"><span>🍳</span><b>I'm the kid</b><small>Log my meals</small></button>
+    <button class="role parent" data-act="role" data-v="parent"><span>🩺</span><b>I'm a parent or family</b><small>Check on my loved ones</small></button>
+    <button class="role child elder" data-act="role" data-v="elder"><span>👴</span><b>I'm a senior</b><small>Health, medicines and food, shared with my family</small></button>
+    <button class="role parent elder" data-act="role" data-v="access"><span>🤟</span><b>I need communication support</b><small>For people who cannot speak or hear</small></button>
+    <button class="role child patient" data-act="role" data-v="patient"><span>🏥</span><b>I'm a patient</b><small>Share my daily health with my doctor</small></button>
+    <button class="role parent doctor" data-act="role" data-v="doctor"><span>👨‍⚕️</span><b>I'm a doctor</b><small>See my patients' weekly reports</small></button>
+  </div>
+  <div class="who">
+    <div><b>🎒 Students and children</b>Log meals, get gentle food ideas, and let parents cheer you on.</div>
+    <div><b>👵 Seniors</b>Tell your son or daughter you are well, track your sugar level, and ask for help with one tap.</div>
+    <div><b>🗣️ People who cannot speak or hear</b>Tap a picture to speak aloud and alert family. Live captions turn speech into large text.</div>
+  </div>
+  <p class="disc">Family Table is not a medical device and not an emergency service. In an emergency, call 112.</p>
+  <p class="switch"><button class="link" data-act="guide">📖 Browse the South Indian food guide</button></p>`;
+}
+
+function vAuth(){
+  const su = S.mode === 'signup', eld = S.role === 'elder', acc = S.role === 'access', pat = S.role === 'patient', dct = S.role === 'doctor', kid = S.role === 'child' || eld || acc || pat;
+  return `<button class="back" data-act="back">‹ Back</button>
+  <div class="card dark ${S.role || 'child'}"><span class="tag">${!S.role ? 'Welcome back' : dct ? 'Doctor' : pat ? 'Patient' : eld ? 'Senior' : acc ? 'Communication support' : kid ? 'Kid' : 'Family'} account</span>
+    <h2>${su ? 'Create your account' : 'Log in'}</h2>
+    <p class="muted">${su
+      ? (pat ? 'Pick a username. Your doctor can find you with it and your family can link to you with it.' : dct ? 'Register with your hospital and registration number.' : eld || acc ? 'Pick an ID. Your family uses it to link to you.' : kid ? 'Your username becomes your student ID. Your parents need it, plus a link code from your home screen, to link to you.'
+             : 'After this, you will link to your child with their student ID and link code.')
+      : 'Enter your username and password.'}</p>
+    ${su ? '<div class="f"><label>Your name</label><input id="f-name" placeholder="What should we call you?"></div>' : ''}
+    <div class="f"><label>${pat ? 'Username' : eld || acc ? 'Your ID (username)' : kid ? 'Student ID (username)' : S.role ? 'Username' : 'Your ID or username'}</label><input id="f-user" autocomplete="off" autocapitalize="none"></div>
+    <div class="f"><label>Password</label><input id="f-pass" type="password"></div>
+    ${su && eld ? `<div class="f"><label>Your age</label><input id="f-age" type="number" inputmode="numeric" min="18" max="120"></div>
+    <div class="f"><label>Do you have diabetes (sugar)?</label><select id="f-dia"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    <div class="f"><label>Your usual sugar level, if you know it (mg/dL)</label><input id="f-sug" type="number" inputmode="numeric"></div>
+    <div class="f"><label>Is speaking or hearing difficult for you?</label><select id="f-comm"><option value="none">No</option><option value="speak">Speaking</option><option value="hear">Hearing</option><option value="both">Both</option></select></div>` : ''}
+    ${su && acc ? `<div class="f"><label>How do you communicate best?</label><select id="f-comm"><option value="speak">I cannot speak</option><option value="hear">I cannot hear</option><option value="both">Both</option><option value="other">Other</option></select></div>` : ''}
+    ${su && pat ? `<div class="f"><label>Your age</label><input id="f-age" type="number" inputmode="numeric" min="1" max="120"></div>
+    <div class="f"><label>Mobile number (10 digits, your doctor uses it to find you)</label><input id="f-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+    <div class="f"><label>Medical condition (for your doctor)</label><input id="f-cond" maxlength="120" placeholder="e.g. diabetes, high BP, asthma" autocomplete="off"></div>` : ''}
+    ${su && dct ? `<div class="f"><label>Doctor access code (given to authorised doctors)</label><input id="f-dcode" type="password" autocomplete="off" autocapitalize="none"></div>
+    <div class="f"><label>Hospital name</label><input id="f-hos" maxlength="80" autocomplete="off"></div>
+    <div class="f"><label>Medical registration number</label><input id="f-reg" maxlength="30" autocomplete="off"></div>` : ''}
+    <p class="err" id="err"></p>
+    <button class="btn stick" data-act="submit">${su ? 'Create account' : 'Log in'}</button>
+    <p class="switch">${su ? 'Already have an account?' : 'New here?'} <button class="link" data-act="mode">${su ? 'Log in' : 'Create an account'}</button></p>
+  </div>`;
+}
+
+/* "We spotted ..." line shown while the kid types */
+function previewHtml(text){
+  const a = analyze(text);
+  if(!a.ids.length && !a.tags.length) return '';
+  const g = a.tags.map(tagLabel).filter(Boolean);
+  return (a.ids.length ? 'We spotted: ' + a.ids.map(id => FOOD[id].em + ' ' + esc(FOOD[id].name)).join(', ') + ' · ' : '') + g.join(', ') + ratingHtml(text);
+}
+
+const dishChips = e => (e.foods || []).filter(id => FOOD[id]).map(id => `<span class="tg">${FOOD[id].em} ${esc(FOOD[id].name)}</span>`).join('');
+const tagsHtml = e => dishChips(e) + (e.tags || []).map(k => `<span class="tg">${tagLabel(k)}</span>`).join('') + ratingHtml(e.desc, e.tags);
+
+/* one slot card; editable = the child's own view, otherwise read-only for parents */
+function slot(meal, e, editable){
+  if(editable && (!e || S.editing === meal)){
+    const on = k => e && (e.tags || []).includes(k) ? 'on' : '';
+    return `<div class="slot ${meal}" id="s-${meal}"><div class="slot-h"><b>${lbl(meal)}</b><span class="pill">${e ? 'editing' : 'not logged'}</span></div>
+    <textarea id="t-${meal}" placeholder="What did you have? e.g. 2 idli, sambar, coconut chutney">${e ? esc(e.desc) : ''}</textarea>
+    <p class="prev">${e ? previewHtml(e.desc) : ''}</p>
+    <div class="ql">Quick picks</div>
+    <div class="quick">${SUG[meal].map(id => `<button type="button" class="qchip" data-act="quick" data-v="${id}">${FOOD[id].em} ${FOOD[id].name}</button>`).join('')}</div>
+    <div class="ql">Other food groups</div>
+    <div class="tags">${TAGS.map(t => `<button type="button" class="tagchip ${on(t[0])}" data-act="tag" data-v="${t[0]}">${t[1]} ${t[2]}</button>`).join('')}</div>
+    <p class="err" id="e-${meal}"></p>
+    <div class="btns">${e ? `<button class="btn ghost" data-act="cancel">Cancel</button>` : ''}
+    <button class="btn" data-act="save" data-v="${meal}">${e ? 'Save changes' : 'Log ' + lbl(meal).toLowerCase()}</button></div></div>`;
+  }
+  if(!e) return `<div class="slot ${meal}"><div class="slot-h"><b>${lbl(meal)}</b><span class="pill">not logged</span></div><p class="none">Nothing logged yet.</p></div>`;
+  return `<div class="slot ${meal}"><div class="slot-h"><b>${lbl(meal)}</b><span class="pill">${fmtTime(e.time)}</span></div>
+  <p class="desc">${esc(e.desc)}</p><div>${tagsHtml(e)}</div>
+  <div class="st">${editable ? seenHtml(e) + `<button class="link" data-act="edit" data-v="${meal}">Edit</button>` : ''}</div>${editable ? reactsHtml(e) : reactBtns(e)}</div>`;
+}
+
+function history(showSeen){
+  const past = S.meals.filter(e => e.date !== today()).sort((a, b) => b.time.localeCompare(a.time));
+  if(!past.length) return '<div class="empty">Earlier days will show up here.</div>';
+  let h = '', last = '';
+  past.forEach(e => {
+    if(e.date !== last){ h += `<div class="day">${fmtDay(e.date)}</div>`; last = e.date; }
+    h += `<div class="slot ${e.meal}"><div class="slot-h"><b>${lbl(e.meal)}</b><span class="pill">${fmtTime(e.time)}</span></div>
+    <p class="desc">${esc(e.desc)}</p><div>${tagsHtml(e)}</div>${showSeen ? `<div class="st">${seenHtml(e)}</div>${reactsHtml(e)}` : reactBtns(e)}</div>`;
+  });
+  return `<div class="stack">${h}</div>`;
+}
+
+/* ===== health report (parent view) ===== */
+const rate = n => n >= 80 ? ['Excellent', '#3f9a4f'] : n >= 60 ? ['Good', '#7aa63a'] : n >= 40 ? ['Fair', '#e08a00'] : ['Needs attention', '#e8482c'];
+function report(date){
+  const es = S.meals.filter(e => e.date === date), got = MEALS.filter(m => es.some(e => e.meal === m));
+  const has = new Set(); let treats = 0;
+  es.forEach(e => new Set(e.tags || []).forEach(k => k === 'treat' ? treats++ : has.add(k)));
+  const core = ['protein', 'veg', 'fruit', 'grain', 'dairy'].filter(k => has.has(k)).length;
+  const score = Math.max(0, Math.min(100, Math.round(got.length / 3 * 40 + core * 10 + (has.has('water') ? 10 : 0) - Math.max(0, treats - 1) * 5)));
+  return {es, got, has, treats, core, score};
+}
+function nutri(es){
+  const n = {kcal: 0, p: 0, c: 0, f: 0, fib: 0, dishes: [], fried: 0};
+  es.forEach(e => (e.foods || []).forEach(id => {
+    const f = FOOD[id]; if(!f) return;
+    n.kcal += f.kcal; n.p += f.p; n.c += f.c; n.f += f.f; n.fib += f.fib; n.dishes.push(f); if(f.fry) n.fried++;
+  }));
+  return n;
+}
+function vReport(kid){
+  const r = report(today()), [label, col] = rate(r.score), n = nutri(r.es), miss = MEALS.filter(m => !r.got.includes(m));
+  const ids = new Set(n.dishes.map(f => f.id)), obs = [], rec = [], adv = [];
+  const ce = n.c * 4, pe = n.p * 4, fe = n.f * 9, tot = ce + pe + fe;
+  if(!r.es.length) obs.push('No meals have been recorded yet today.');
+  else {
+    obs.push(r.got.length === 3 ? 'All three meals recorded.' : `Recorded: ${r.got.join(', ')}. Not yet recorded: ${miss.join(', ')}.`);
+    if(r.core >= 4) obs.push('Good variety across the main food groups.');
+    if(r.treats >= 2) obs.push(`${r.treats} treat items logged; best kept occasional.`);
+    if(n.fried >= 2) obs.push(`${n.fried} fried or sweet dishes logged (vada, bajji, murukku, payasam); fine now and then.`);
+    if(ids.has('sambar')) obs.push('Sambar adds plant protein and fibre, a great pairing with idli, dosa or rice.');
+    if(ids.has('ragi-dosa') || ids.has('ragi-mudde')) obs.push('Ragi adds calcium and fibre.');
+    if(!r.has.has('water')) obs.push('Water intake not recorded.');
+    if(!r.es.some(e => (e.tags || []).length)) obs.push('No food groups were recognised, so the score is partial.');
+    if(n.dishes.length){
+      if(r.got.length >= 2 && ce / tot > .65 && n.p < 20) rec.push('Carbohydrate-heavy so far (rice, dosa, idli). Add dal, sambar, curd, egg or fish for protein.');
+      if(r.got.length === 3 && n.fib < 12) rec.push('Fibre looks low. Add poriyal, kootu, sambar or a fruit.');
+    }
+    adv.push(['veg', 'Add a portion of vegetables such as poriyal or kootu to the next meal.'], ['fruit', 'Offer a piece of fruit such as banana, guava or papaya.'], ['protein', 'Include a protein source such as dal, egg, fish, chicken or sundal.'], ['grain', 'Choose grains such as rice, ragi or whole-wheat items.'], ['dairy', 'Include curd, buttermilk or milk.'], ['water', 'Encourage water through the day.']);
+    adv.forEach(([k, t]) => { if(!r.has.has(k) && rec.length < 3) rec.push(t); });
+    if(r.treats >= 2 && rec.length < 3) rec.push('Swap one treat for fruit or sundal.');
+    if(!rec.length) rec.push('Keep up the balanced routine.');
+  }
+  let wk = '';
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const x = report(dstr(d)), c = rate(x.score)[1];
+    wk += `<div title="${x.score}"><i style="--rc:${c};height:${x.es.length ? Math.max(6, x.score * .66) : 4}px;${x.es.length ? '' : 'opacity:.25'}"></i>${d.toLocaleDateString([], {weekday: 'short'}).slice(0, 3)}</div>`;
+  }
+  const cp = tot ? rnd(ce / tot * 100) : 0, pp = tot ? rnd(pe / tot * 100) : 0, fp = tot ? Math.max(0, 100 - cp - pp) : 0;
+  const snap = n.dishes.length ? `<div class="nh">Nutrition snapshot · approx.</div>
+  <div class="plate-row">${n.dishes.map(f => `<span class="tg">${f.em} ${esc(f.name)}</span>`).join('')}</div>
+  <div class="nut"><div><b>${rnd(n.kcal)}</b>kcal</div><div><b>${rnd(n.p)}</b>protein g</div><div><b>${rnd(n.c)}</b>carbs g</div><div><b>${rnd(n.f)}</b>fat g</div><div><b>${rnd(n.fib)}</b>fibre g</div></div>
+  <div class="bar"><i style="width:${cp}%;background:var(--sun)"></i><i style="width:${pp}%;background:var(--leaf)"></i><i style="width:${fp}%;background:var(--berry)"></i></div>
+  <div class="leg"><span>🟠 Carbs ${cp}%</span><span>🟢 Protein ${pp}%</span><span>🟣 Fat ${fp}%</span></div>
+  <p class="note">From ${n.dishes.length} recognised dish${n.dishes.length === 1 ? '' : 'es'}, one typical serving each. Open 📖 for details.</p>` : '';
+  return `<div class="rep"><div class="rep-h"><b>🩺 Daily Health Report</b><small>${esc(kid.displayName)} · ${new Date().toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'})}</small></div>
+  <div class="rep-b"><div class="rs"><div class="ring" style="--p:${r.score};--rc:${col}"><b>${r.score}</b></div>
+  <div><div class="rating" style="color:${col}">${label}</div><small>${r.got.length < 3 ? 'So far today' : 'Today'} · ${r.got.length} of 3 meals</small><small>${r.core} of 5 food groups</small></div></div>
+  <div class="grp">${TAGS.slice(0, 6).map(t => `<div class="g ${r.has.has(t[0]) ? 'on' : ''}"><i>${t[1]}</i>${t[2]}</div>`).join('')}</div>
+  ${snap}
+  <details open><summary>Clinical notes</summary><div class="nh" style="margin-top:8px">Observations</div><ul class="notes">${obs.map(o => `<li>${o}</li>`).join('')}</ul>
+  ${rec.length ? `<div class="nh">Recommendations</div><ul class="notes">${rec.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}</details>
+  <div class="nh">7-day overview</div><div class="wk">${wk}</div>
+  <p class="disc">General wellness summary based on what your child logged. Nutrition values are rounded estimates for typical home servings and vary by recipe and portion. This is not medical advice. Please consult a paediatrician or doctor about any health concern.</p></div></div>`;
+}
+
+function vChild(){
+  const t = today(), by = m => S.meals.find(e => e.date === t && e.meal === m);
+  const ps = S.user.parents || [];
+  return topbar('child') + `
+  <div class="idbox"><small>${hasHealth(S.user.role) ? 'Your ID' : 'Your student ID'}</small><b>${esc(S.user.username)}</b>
+  <small>${ps.length ? 'Linked family: ' + ps.map(esc).join(', ') : 'Share this ID and code with your family.'}</small>
+  <small style="margin-top:8px">Link code for family</small><b>${esc(S.user.linkCode || '')}</b>
+  <button class="link" data-act="newcode">Make a new code</button></div>
+  ${S.user.role === 'elder' ? elderHtml() : S.user.role === 'access' ? accessHtml() : S.user.role === 'patient' ? patientHtml() : ''}${suggestHtml()}
+  ${PAID_ROLES.includes(S.user.role) ? foodBlock(S.user, 'you') : ''}
+  <h3>Today</h3><div class="stack">${SLOTS.map(m => slot(m, by(m), true)).join('')}</div>
+  <h3>Earlier</h3>${history(true)}`;
+}
+
+function vParent(){
+  const t = today(), by = m => S.meals.find(e => e.date === t && e.meal === m);
+  const kid = S.kids.find(k => k.username === S.active);
+  const chips = S.kids.map(k => `<button class="chip ${k.username === S.active ? 'on' : ''}" data-act="pick" data-v="${esc(k.username)}">${esc(k.displayName)}</button>`).join('')
+    + `<button class="chip" data-act="showAdd">＋ Add person</button>`;
+  const add = (S.showAdd || !S.kids.length) ? `
+  <div class="card parent" style="margin-bottom:20px"><h2>Link to a child or senior</h2>
+    <p class="muted">Enter their ID and the link code from their home screen. You will only see people you link this way.</p>
+    <div class="f"><label>Their ID</label><input id="k-id" autocomplete="off" autocapitalize="none"></div>
+    <div class="f"><label>Their link code</label><input id="k-pass" autocomplete="off" autocapitalize="characters"></div>
+    <p class="err" id="err2"></p><button class="btn" data-act="link">Link child</button></div>` : '';
+  const body = kid ? `${alertsHtml(kid)}${kid.role === 'elder' ? familyElderHtml(kid) : kid.role === 'access' ? familyAccessHtml(kid) : kid.role === 'patient' ? familyPatientHtml(kid) : ''}${PAID_ROLES.includes(kid.role) ? foodBlock(kid, kid.displayName) : weeklyHtml(kid) + vReport(kid)}
+    <h3>${esc(kid.displayName)}'s meals today</h3><div class="stack">${SLOTS.map(m => slot(m, by(m), false)).join('')}</div>
+    <h3>Earlier</h3>${history(false)}
+    <p class="switch"><button class="link" data-act="unlink" data-v="${esc(kid.username)}">Stop viewing ${esc(kid.displayName)}</button></p>` : '';
+  return topbar('parent') + `<div class="chips parent">${chips}</div>` + add + body;
+}
+
+/* ===== South Indian food guide ===== */
+function guideList(q){
+  q = String(q || '').trim().toLowerCase();
+  const list = FOODS.filter(f => !q || f.name.toLowerCase().includes(q) || f.al.includes(q));
+  if(!list.length) return '<div class="empty">No dish found. Try "dosa", "sambar" or "rice".</div>';
+  return list.map(f => `<div class="fc"><div class="slot-h"><b style="font-size:16px">${f.em} ${esc(f.name)}</b><span class="pill">${esc(f.srv)}</span></div>
+  <div class="mac"><span>${f.kcal} kcal</span><span>Protein ${f.p} g</span><span>Carbs ${f.c} g</span><span>Fat ${f.f} g</span><span>Fibre ${f.fib} g</span></div>
+  <p class="note">${esc(f.note)}</p><div>${f.tags.map(k => `<span class="tg">${tagLabel(k)}</span>`).join('')}${f.fry ? '<span class="tg">🍳 Fried / sweet</span>' : ''}</div></div>`).join('');
+}
+function vGuide(){
+  return `<button class="back" data-act="closeGuide">‹ Back</button>
+  <div class="card parent"><h2>🥘 South Indian food guide</h2><p class="muted">Typical nutrition for one home serving of popular dishes.</p>
+  <div class="f"><input id="q" placeholder="Search: dosa, sambar, rice…" autocomplete="off"></div></div>
+  <div id="glist" style="margin-top:14px">${guideList('')}</div>
+  <p class="disc">Rounded estimates for typical home servings. Real values vary by recipe, oil used and portion size. The ICMR-NIN Indian Food Composition Tables are the standard reference. This guide is general information, not medical advice.</p>`;
+}
+
+function render(){
+  const v = S.rep ? vRep : {landing: vLanding, auth: vAuth, child: vChild, elder: vChild, access: vChild, patient: vChild, doctor: vDoctor, parent: vParent, guide: vGuide}[S.view];
+  $('#app').className = S.rep ? 'patient' : S.view;
+  $('#app').innerHTML = v();
+}
+
+/* ===== loading ===== */
+async function decorate(c, list){
+  const rows = await API.getSeenRows(c), sn = API.mergeSeen(rows);
+  list.forEach(e => {
+    const x = sn[e.id]; e.seen = !!x && x.rev === e.time; e.seenBy = e.seen ? x.by : null; e.seenAt = e.seen ? x.at : null;
+    e.reacts = [];
+    rows.forEach(row => { const y = row[e.id]; if(y && y.react && y.rev === e.time) e.reacts.push({by: y.by, u: y.u, react: y.react}); });
+  });
+  return list;
+}
+async function markSeen(){
+  const un = S.meals.filter(e => !e.seen);
+  if(!S.active || !un.length) return;
+  const sn = await API.getSeen(S.active), at = new Date().toISOString();
+  un.forEach(e => { sn[e.id] = {by: S.user.displayName, at, rev: e.time}; });
+  await API.putSeen(S.active, sn);
+  await decorate(S.active, S.meals);
+}
+async function loadParent(){
+  const me = await loadMe(); if(!me) throw new Error('Please log in again.');
+  S.user = me; S.kids = me.kidObjs;
+  if(!S.kids.find(k => k.username === S.active)) S.active = S.kids.length ? S.kids[0].username : null;
+  S.meals = S.active ? await decorate(S.active, await API.getMeals(S.active)) : [];
+  { const ak = S.kids.find(k => k.username === S.active); S.elder = ak && hasHealth(ak.role) ? await API.getElder(S.active) : null; S.docs = ak && ak.role === 'patient' ? await loadDocs() : S.docs; S.reps = ak && ak.role === 'patient' ? await loadReps(UID[S.active]) : []; }
+  try{ await loadFood(); }catch(e){ S.fr = []; }
+  await markSeen();
+  notifyAlerts();
+}
+async function loadChild(){
+  const me = await loadMe(); if(!me) throw new Error('Please log in again.');
+  S.user = me; S.elder = hasHealth(me.role) ? await API.getElder(me.username) : null;
+  if(me.role === 'patient'){ S.docs = await loadDocs(); S.reps = await loadReps(me.id); }
+  S.meals = await decorate(me.username, await API.getMeals(me.username));
+  try{ await loadFood(); }catch(e){ S.fr = []; }
+}
+async function enter(u){
+  S.user = u; S.editing = null; S.showAdd = false; S.view = u.role;
+  await reloadFor(u.role);
+  render();
+}
+const sig = () => JSON.stringify([S.elder, S.meals, S.kids.map(k => k.username + k.displayName), S.user && (S.user.parents || S.user.kids), (S.pats || []).map(x => x.id), S.reps && S.reps.map(r => r.code + r.status), (S.rst || []).map(r => r.code + r.status), (S.fr || []).map(r => r.code + r.status + (r.pay_ref ? 1 : 0))]);
+
+/* ===== actions ===== */
+const ACTS = {
+  async mkfood(){
+    const c = foodChild(); if(!c || !UID[c]) return;
+    const r = await SB.from('food_reports').insert({child_id: UID[c], requested_by: S.user.id, week_start: dstr(new Date(Date.now() - 6 * 864e5)), week_end: today()});
+    if(r.error) throw r.error;
+    await loadFood(); render(); toast('Scan the QR and pay ₹' + PRICE + ' to unlock.');
+  },
+  async foodpay(v){
+    const rf = ($('#fr-ref-' + v).value || '').trim().slice(0, 30); if(rf.length < 6) return toast('Enter the UPI reference number');
+    const ph = ($('#fr-ph-' + v).value || '').trim(); if(!/^\d{10}$/.test(ph)) return toast('Enter the 10-digit phone number you paid from');
+    const r = await SB.rpc('submit_food_payment', {p_id: v, p_ref: rf + ' / ' + ph}); if(r.error) throw r.error;
+    await loadFood(); render(); toast('Sent. Your payment will be confirmed soon.');
+  },
+  seenpats(){ try{ localStorage.setItem('ft:pts:' + S.user.id, JSON.stringify((S.pats || []).map(x => x.id))); }catch(e){} S.newPats = []; render(); },
+  loginhome(){ S.role = null; S.mode = 'login'; S.view = 'auth'; render(); },
+  role(v){ S.role = v; S.mode = 'login'; S.view = 'auth'; render(); },
+  back(){ S.view = 'landing'; render(); },
+  mode(){ if(!S.role){ S.view = 'landing'; render(); return; } S.mode = S.mode === 'login' ? 'signup' : 'login'; render(); },
+  async logout(){ await SB.auth.signOut(); S.rep = null; S.reps = []; S.user = null; S.kids = []; S.active = null; S.meals = []; S.editing = null; S.view = 'landing'; render(); },
+  guide(){ S.prev = S.view; S.view = 'guide'; render(); },
+  closeGuide(){ S.view = S.prev || 'landing'; render(); },
+  async refresh(){ if(S.view === 'doctor') await loadDoctor(); else if(['child', 'elder', 'access', 'patient'].includes(S.view)) await loadChild(); else await loadParent(); render(); toast('Updated'); },
+
+  async submit(){
+    const id = $('#f-user').value.trim().toLowerCase(), pw = $('#f-pass').value;
+    const name = S.mode === 'signup' ? $('#f-name').value.trim() : '';
+    let ep = null;
+    if(!/^[a-z0-9_.-]{3,24}$/.test(id)) return setErr('Username: 3 to 24 letters, numbers, . _ or -');
+    if(pw.length < 6) return setErr('Password needs at least 6 characters.');
+    if(S.mode === 'signup'){
+      if(!name) return setErr('Enter your name.');
+      if(S.role === 'elder'){
+        const age = parseInt($('#f-age').value); if(!(age >= 18 && age <= 120)) return setErr('Enter your age (18 or above).');
+        const dia = $('#f-dia').value === 'yes', us = parseInt($('#f-sug').value);
+        ep = {age, diabetic: dia, usual: dia && us >= 40 && us <= 600 ? us : null, comm: $('#f-comm').value};
+      }
+      if(S.role === 'access') ep = {comm: $('#f-comm').value};
+      let xd = {};
+      if(S.role === 'patient'){ const ph = ($('#f-phone').value || '').trim(); if(!/^\d{10}$/.test(ph)) return setErr('Enter your 10-digit mobile number.'); xd = {phone: ph}; const age = parseInt($('#f-age').value); if(!(age >= 1 && age <= 120)) return setErr('Enter your age.'); ep = {age, cond: ($('#f-cond').value || '').trim().slice(0, 120)}; }
+      if(S.role === 'doctor'){ const hs = $('#f-hos').value.trim().slice(0, 80), rg = $('#f-reg').value.trim().slice(0, 30); if(!hs || !rg) return setErr('Enter your hospital and registration number.');
+        const dc = ($('#f-dcode').value || '').trim();
+        if(!dc) return setErr('Enter the doctor access code.');
+        let okc = false; try{ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(dc)); okc = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('') === '46d2e45184f90ea817813c460b1139defe89b7b3c21b21fa5e8c8710d5faa9d7'; }catch(e){ okc = false; }
+        if(!okc) return setErr('Wrong doctor access code. Only authorised doctors can create an account.');
+        xd = {hospital: hs, reg_no: rg, doctor_code: dc}; }
+      const { data, error } = await SB.auth.signUp({ email: mailFor(id), password: pw, options: { data: Object.assign({ username: id, display_name: name, role: S.role }, xd) } });
+      if(error) return setErr(/already|registered/i.test(error.message) ? 'That username is taken. Try another, or log in.' : S.role === 'doctor' && /database error|doctor/i.test(error.message) ? 'Wrong doctor access code. Only authorised doctors can create an account.' : error.message);
+      if(!data.session) return setErr('Sign-up needs "Confirm email" turned off in Supabase: Authentication, Sign In / Providers, Email.');
+    } else {
+      const { error } = await SB.auth.signInWithPassword({ email: mailFor(id), password: pw });
+      if(error) return setErr('Username or password is incorrect.');
+    }
+    const u = await loadMe();
+    if(!u) return setErr('Account not found. Please sign up.');
+    if(S.role && u.role !== S.role){ await SB.auth.signOut(); return setErr(`That is a ${u.role} account. Go back and choose "${u.role}".`); }
+    S.role = u.role;
+    if(ep) await API.putElder(u.username, Object.assign(EMPTY_ELDER(), {p: ep}));
+    return enter(u);
+  },
+
+  edit(v){ S.editing = v; render(); },
+  cancel(){ S.editing = null; render(); },
+  tag(v, el){ el.classList.toggle('on'); },
+  quick(v, el){
+    const ta = el.closest('.slot').querySelector('textarea'), f = FOOD[v];
+    if(!f || detect(ta.value).includes(v)) return;
+    const base = ta.value.trim().replace(/[,\s]+$/, '');
+    ta.value = (base ? base + ', ' : '') + f.name;
+    showPreview(ta);
+  },
+  async save(meal){
+    const v = $('#t-' + meal).value.trim();
+    if(!v) return setErr('Say a little about what you ate first.', 'e-' + meal);
+    const foods = detect(v);
+    const tags = [...new Set([...[...document.querySelectorAll('#s-' + meal + ' .tagchip.on')].map(c => c.dataset.v), ...analyze(v).tags])];
+    const me = S.user.username, list = await API.getMeals(me), now = new Date().toISOString();
+    const e = list.find(x => x.date === today() && x.meal === meal);
+    if(e) Object.assign(e, {desc: v, tags, foods, time: now});   /* new time = parents see it as unseen again */
+    else list.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), meal, desc: v, tags, foods, date: today(), time: now});
+    await API.putMeals(me, list);
+    S.meals = await decorate(me, list); S.editing = null; render(); toast(lbl(meal) + ' saved');
+  },
+
+  async pick(v){
+    if(!S.kids.some(k => k.username === v)) return;   /* only children linked to this parent */
+    S.active = v; S.meals = await decorate(v, await API.getMeals(v)); { const ak = S.kids.find(k => k.username === v); S.elder = ak && hasHealth(ak.role) ? await API.getElder(v) : null; S.docs = ak && ak.role === 'patient' ? await loadDocs() : S.docs; S.reps = ak && ak.role === 'patient' ? await loadReps(UID[v]) : []; } try{ await loadFood(); }catch(e){ S.fr = []; } await markSeen(); render();
+  },
+  showAdd(){ S.showAdd = !S.showAdd; render(); },
+  async link(){
+    const id = $('#k-id').value.trim().toLowerCase(), code = $('#k-pass').value.trim();
+    const { data, error } = await SB.rpc('link_child', { p_child: id, p_code: code });
+    if(error) throw error;
+    if(data === 'locked') return setErr('Too many wrong tries. Ask the student to make a new code.', 'err2');
+    if(!data || !String(data).startsWith('ok:')) return setErr("That ID and code don't match a student.", 'err2');
+    S.active = id; S.showAdd = false;
+    await loadParent(); render(); toast('Linked to ' + String(data).slice(3));
+  },
+  async unlink(id){
+    if(!S.kids.some(k => k.username === id)) return;
+    const { error } = await SB.from('links').delete().eq('parent_id', S.user.id).eq('child_id', UID[id]);
+    if(error) throw error;
+    await loadParent(); render();
+  },
+  async newcode(){
+    const { data, error } = await SB.rpc('new_link_code'); if(error) throw error;
+    S.user.linkCode = data; render(); toast('New code ready');
+  },
+  async react(v){
+    const [id, key] = String(v).split('|'), e = S.meals.find(x => x.id === id);
+    if(!e || !S.active || !reactOf(key)) return;
+    await API.react(S.active, e, key);
+    S.meals = await decorate(S.active, S.meals); render();
+  },
+  sug(v){
+    const [meal, id] = String(v).split('|'), ta = $('#t-' + meal), f = FOOD[id];
+    if(!ta || !f) return;
+    if(!detect(ta.value).includes(id)){
+      const base = ta.value.trim().replace(/[,\s]+$/, '');
+      ta.value = (base ? base + ', ' : '') + f.name; showPreview(ta);
+    }
+    ta.focus(); ta.scrollIntoView({block: 'center', behavior: 'smooth'});
+  },
+  async install(){
+    if(deferredInstall){ deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; return; }
+    S.help = !S.help; render();
+  },
+  closeHelp(){ S.help = false; render(); },
+  async notif(){
+    const p = await Notification.requestPermission(); render();
+    if(p === 'granted'){ toast('Phone alerts on'); notifyAlerts(); } else toast('Alerts stay off');
+  },
+  async imok(){ await mutElder(d => d.ok.push(new Date().toISOString())); toast('Your family knows you are OK ✅'); },
+  async say(v){
+    let tx, k = v;
+    if(/^p\d+$/.test(v)){ tx = ((S.elder && S.elder.p.phrases) || [])[+v.slice(1)]; k = 'custom'; }
+    else { const b = [...BOARD, ...ABOARD].find(x => x[0] === v); tx = b && b[2]; }
+    if(!tx) return;
+    speak(tx);
+    await mutElder(d => d.msgs.push({id: Date.now().toString(36), t: new Date().toISOString(), k, txt: tx}));
+    toast('Sent to your family');
+  },
+  async addph(){
+    const n = $('#ph-n').value.trim().slice(0, 40); if(!n) return;
+    await mutElder(d => { d.p.phrases = [...(d.p.phrases || []), n].slice(-8); }); toast('Phrase added');
+  },
+  async saytext(){
+    const el = $('#say-t'), txt = el ? el.value.trim().slice(0, 140) : ''; if(!txt) return;
+    speak(txt);
+    await mutElder(d => d.msgs.push({id: Date.now().toString(36), t: new Date().toISOString(), k: 'custom', txt}));
+    toast('Sent to your family');
+  },
+  async sugar(){
+    const v = parseInt($('#sg-v').value);
+    if(!(v >= 20 && v <= 600)) return toast('Enter a reading between 20 and 600');
+    await mutElder(d => d.sugar.push({t: new Date().toISOString(), v}));
+    toast(sugarStatus(v)[0] === 'ok' ? 'Saved. In the common range.' : 'Saved. Your family will be told.');
+  },
+  async choosedoc(){
+    const id = $('#doc-sel').value; if(!id) return toast('Select a doctor');
+    const r = await SB.rpc('choose_doctor', {p_doctor: id}); if(r.error) throw r.error;
+    await loadChild(); render(); toast('Connected to your doctor');
+  },
+  async savebp(){
+    const s = parseInt($('#bp-s').value), dia = parseInt($('#bp-d').value);
+    if(!(s >= 60 && s <= 260 && dia >= 30 && dia <= 160)) return toast('Enter both numbers, for example 120 and 80');
+    if(s >= 180 || dia >= 120) S.sym = {u: 0, t: 'Very high blood pressure. Rest and call your doctor now. If you have chest pain or trouble breathing, call 112.'};
+    await mutElder(d => d.bp.push({t: new Date().toISOString(), s, d: dia})); toast('Saved');
+  },
+  async savebr(){
+    const sev = $('#br-s').value, t = new Date().toISOString();
+    if(sev === 'severe'){ S.sym = {u: 1, t: 'Call 112 now. Your family has been told.'}; speak('Call 112 now'); }
+    else if(sev === 'moderate') S.sym = {u: 0, t: 'Sit upright and rest. Call your doctor if it continues.'};
+    await mutElder(d => { d.br.push({t, sev}); if(sev === 'severe') d.msgs.push({id: Date.now().toString(36), t, k: 'help', txt: 'Severe breathing problem'}); }); toast('Saved');
+  },
+  async savenote(){
+    const txt = $('#pn-t').value.trim().slice(0, 200); if(!txt) return;
+    await mutElder(d => d.notes.push({t: new Date().toISOString(), txt})); toast('Saved');
+  },
+  async mkreport(){
+    const subj = S.view === 'parent' ? S.kids.find(k => k.username === S.active) : S.user, pid = curPid();
+    const pr = await SB.from('profiles').select('doctor_id').eq('id', pid).maybeSingle(); if(pr.error) throw pr.error;
+    const dd = (S.docs || []).find(x => x.id === (pr.data && pr.data.doctor_id));
+    if(!dd) return toast(S.view === 'parent' ? 'Ask the patient to connect a doctor first' : 'Connect to a doctor first');
+    const payload = buildPayload(subj, dd);
+    const r = await SB.from('reports').insert({patient_id: pid, requested_by: S.user.id, week_start: payload.from, week_end: payload.to, payload}); if(r.error) throw r.error;
+    S.reps = await loadReps(pid); render(); toast('Report created. Pay ₹' + PRICE + ' to unlock it.');
+  },
+  async paysubmit(v){
+    const rf = ($('#pr-' + v).value || '').trim().slice(0, 30); if(rf.length < 6) return toast('Enter the UPI reference number');
+    const ph = ($('#pn-' + v).value || '').trim(); if(!/^\d{10}$/.test(ph)) return toast('Enter the 10-digit phone number you paid from');
+    const ref = rf + ' / ' + ph;
+    const r = await SB.rpc('submit_payment', {p_id: v, p_ref: ref}); if(r.error) throw r.error;
+    S.reps = await loadReps(curPid()); render(); toast('Sent. Your payment will be confirmed soon.');
+  },
+  openrep(v){ S.rep = (S.reps || []).find(r => r.id === v) || null; render(); window.scrollTo(0, 0); },
+  closerep(){ S.rep = null; render(); },
+  printrep(){ window.print(); },
+  async shareweek(){
+    const w = weekLines(weekSubject()); if(!w) return; const text = weekText(w);
+    try{ if(navigator.share){ await navigator.share({title: 'Weekly report', text}); return; } await navigator.clipboard.writeText(text); toast('Report copied. Paste it into a message.'); }
+    catch(e){ if(!e || e.name !== 'AbortError') toast('Could not share'); }
+  },
+  printweek(){ window.print(); },
+  async sym(v){
+    const x = SYMP.find(z => z[0] === v); if(!x) return;
+    const id = Date.now().toString(36), t = new Date().toISOString();
+    if(x[3]){ S.sym = {u: 1, t: 'Call 112 now. Your family has been told.'}; speak('Call 112 now'); await mutElder(d => d.msgs.push({id, t, k: 'help', txt: x[2] + ' (symptom check)'})); }
+    else { S.sym = {u: 0, t: v === 'shaky' ? 'Check your sugar. If under 70, take 15 g of fast sugar and recheck in 15 minutes.' : 'Sit down, drink water, check your sugar. Call your doctor if it lasts 15 minutes.'}; await mutElder(d => d.msgs.push({id, t, k: 'custom', txt: x[2] + ' (symptom check)'})); }
+  },
+  symclose(){ S.sym = null; render(); },
+  async addmed(){
+    const n = $('#md-n').value.trim().slice(0, 40), h = parseInt($('#md-h').value); if(!n) return toast('Enter the medicine name');
+    await mutElder(d => { d.p.meds = d.p.meds || []; d.p.meds.push({id: Date.now().toString(36), n, h}); }); toast('Medicine added');
+  },
+  async medtaken(v){ await mutElder(d => d.taken.push({id: v, d: today()})); toast('Marked as taken ✅'); },
+  async delmed(v){ await mutElder(d => { d.p.meds = (d.p.meds || []).filter(m => m.id !== v); }); },
+  async copysum(){
+    const d = S.elder; if(!d) return; const p = d.p || {}, i = sugarInsights(d, S.meals);
+    const nm = S.user.role === 'elder' ? S.user.displayName : ((S.kids.find(k => k.username === S.active) || {}).displayName || '');
+    const lines = ['Health summary for ' + nm, 'Age ' + (p.age || '?') + (p.diabetic ? ', diabetic' + (p.usual ? ', usual sugar ' + p.usual + ' mg/dL' : '') : ''),
+      ...(i ? ['Last 7 days: average ' + i.avg + ' mg/dL, ' + i.pct + '% in 70-180, ' + i.lows + ' low, ' + i.highs + ' high', ...i.notes] : []),
+      'Recent readings: ' + (d.sugar.slice(-10).map(x => x.v + ' (' + when(x.t) + ')').join('; ') || 'none'),
+      'Medicines: ' + ((p.meds || []).map(m => m.n + ' at ' + m.h + ':00').join('; ') || 'none listed'),
+      'Made with Family Table. Not a medical record.'];
+    try{ await navigator.clipboard.writeText(lines.join('\n')); toast('Summary copied. Paste it into a message to the doctor.'); }catch(e){ toast('Could not copy'); }
+  },
+  bigtext(){ document.body.classList.toggle('big'); try{ localStorage.setItem('ft:big', document.body.classList.contains('big') ? '1' : ''); }catch(e){} },
+  cap(){
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!R) return toast('Live captions need Chrome');
+    if(S.capRec){ const r0 = S.capRec; S.capRec = null; r0.stop(); render(); return; }
+    const r = new R(); r.continuous = true; r.interimResults = true; r.lang = 'en-IN';
+    r.onresult = ev => { let t = ''; for(let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' '; const el = $('#cap'); if(el) el.textContent = t.slice(-220); };
+    r.onend = () => { if(S.capRec === r){ try{ r.start(); }catch(e){} } };
+    S.capRec = r; try{ r.start(); }catch(e){} render();
+  }
+};
+
+function showPreview(ta){
+  const sl = ta.closest('.slot'); const p = sl && sl.querySelector('.prev');
+  if(p) p.innerHTML = previewHtml(ta.value);
+}
+
+/* one action at a time, so a double tap can never save twice */
+let busy = false;
+async function run(a, v, el){
+  if(busy || !ACTS[a]) return;
+  busy = true; document.body.classList.add('wait'); if(el && el.classList) el.classList.add('loading');
+  try{ await ACTS[a](v, el); }
+  catch(e){ console.error(e); toast("Error: " + (e && e.message ? e.message : "please try again")); }
+  finally{ busy = false; document.body.classList.remove('wait'); if(el && el.classList) el.classList.remove('loading'); }
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-act]');
+  if(t) run(t.dataset.act, t.dataset.v, t);
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if(t.id === 'dq'){ S.dq = t.value; const pl = $('#patlist'); if(pl) pl.innerHTML = patRows(S.dq); }
+  else if(t.id === 'q'){ const gl = $('#glist'); if(gl) gl.innerHTML = guideList(t.value); }
+  else if(t.tagName === 'TEXTAREA' && t.closest('.slot')) showPreview(t);
+});
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Enter' || ev.shiftKey) return;
+  const id = ev.target.id;
+  if(['f-user', 'f-pass', 'f-name', 'f-age', 'f-sug'].includes(id)){ ev.preventDefault(); run('submit'); }
+  else if(['k-id', 'k-pass'].includes(id)){ ev.preventDefault(); run('link'); }
+});
+
+/* ===== daily refresh: slots reset when the date changes; data re-syncs every 30 s, redrawing only when something changed ===== */
+let lastDay = today();
+setInterval(async () => {
+  try{
+    if(!S.user || document.hidden || busy || S.view === 'guide') return;
+    const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches('input,textarea');
+    const newDay = today() !== lastDay;
+    if(typing || S.editing) return;
+    if(newDay){ lastDay = today(); S.editing = null; S.showAdd = false; }
+    const before = sig();
+    if(S.view === 'doctor') await loadDoctor(); else if(['child', 'elder', 'access', 'patient'].includes(S.view)) await loadChild(); else await loadParent();
+    if(newDay || sig() !== before){ render(); if(newDay) toast('A fresh day! Plates are clear 🍽️'); }
+  }catch(e){}
+}, 30000);
+
+try{ if(localStorage.getItem('ft:big')) document.body.classList.add('big'); }catch(e){}
+/* ===== install to home screen ===== */
+(function(){
+  try{
+    const mk = size => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+      x.fillStyle = '#e8482c'; x.fillRect(0, 0, size, size); x.font = Math.round(size * .56) + 'px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🍽️', size / 2, size * .54); return c.toDataURL('image/png'); };
+    const i192 = mk(192), i512 = mk(512); ICON192 = i192;
+    const m = {name: 'Family Table', short_name: 'Family Table', start_url: location.href.split('#')[0], display: 'standalone', background_color: '#fff6e8', theme_color: '#e8482c',
+      icons: [{src: i192, sizes: '192x192', type: 'image/png'}, {src: i512, sizes: '512x512', type: 'image/png'}]};
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type: 'application/manifest+json'})); document.head.appendChild(l);
+    const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = i192; document.head.appendChild(a);
+  }catch(e){}
+  window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); deferredInstall = ev; });
+})();
+
+render();
+document.body.classList.add('boot'); setTimeout(() => document.body.classList.remove('boot'), 8000);
+SB.auth.getSession().then(async ({data}) => { if(data.session){ const u = await loadMe(); if(u){ S.role = u.role; await enter(u); } } }).catch(e => console.error(e)).finally(() => document.body.classList.remove('boot'));
+</script>
+</body>
+</html>
